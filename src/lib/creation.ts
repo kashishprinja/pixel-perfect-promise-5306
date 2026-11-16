@@ -1,0 +1,120 @@
+import {
+  BOTTLES,
+  CAPS,
+  CONCENTRATIONS,
+  ENGRAVING_PRICE,
+  NOTES,
+  PACKAGING,
+  SIZES,
+  TIER_META,
+  noteById,
+  type BottleId,
+  type CapId,
+  type ConcentrationId,
+  type PackagingId,
+  type SizeId,
+  type Tier,
+} from "./catalog";
+
+export interface Creation {
+  name: string;
+  top: string[];
+  heart: string[];
+  base: string[];
+  concentration: ConcentrationId;
+  size: SizeId;
+  bottle: BottleId;
+  cap: CapId;
+  packaging: PackagingId;
+  engraving: string;
+}
+
+export const DEFAULT_CREATION: Creation = {
+  name: "",
+  top: ["bergamot"],
+  heart: ["rose"],
+  base: ["vanilla"],
+  concentration: "edp",
+  size: 50,
+  bottle: "monolith",
+  cap: "gold",
+  packaging: "signature",
+  engraving: "",
+};
+
+const roundTo10 = (n: number) => Math.round(n / 10) * 10;
+
+export interface PriceBreakdown {
+  essence: number;
+  bottle: number;
+  cap: number;
+  packaging: number;
+  engraving: number;
+  total: number;
+}
+
+/** Unit price of one bottle, in INR. */
+export function priceCreation(c: Creation): PriceBreakdown {
+  const size = SIZES.find((s) => s.id === c.size) ?? SIZES[1];
+  const conc = CONCENTRATIONS.find((x) => x.id === c.concentration) ?? CONCENTRATIONS[1];
+  const noteSum = [...c.top, ...c.heart, ...c.base].reduce(
+    (sum, id) => sum + (noteById(id)?.price ?? 0),
+    0,
+  );
+  const essence = roundTo10((size.base + noteSum * size.noteFactor) * conc.multiplier);
+  const bottle = BOTTLES.find((b) => b.id === c.bottle)?.price ?? 0;
+  const cap = CAPS.find((b) => b.id === c.cap)?.price ?? 0;
+  const packaging = PACKAGING.find((p) => p.id === c.packaging)?.price ?? 0;
+  const engraving = c.engraving.trim() ? ENGRAVING_PRICE : 0;
+  return { essence, bottle, cap, packaging, engraving, total: essence + bottle + cap + packaging + engraving };
+}
+
+export interface CompositionItem {
+  id: string;
+  name: string;
+  tier: Tier;
+  percent: number;
+  colorVar: string;
+}
+
+/** Fragrance pyramid split: each tier's share divided evenly among its notes. */
+export function composition(c: Creation): CompositionItem[] {
+  const tiers: Tier[] = ["top", "heart", "base"];
+  const active = tiers.filter((t) => c[t].length > 0);
+  const totalShare = active.reduce((s, t) => s + TIER_META[t].share, 0) || 1;
+  return active.flatMap((t) => {
+    const share = (TIER_META[t].share / totalShare) * 100;
+    return c[t].map((id) => {
+      const n = NOTES.find((x) => x.id === id)!;
+      return { id, name: n.name, tier: t, percent: Math.round((share / c[t].length) * 10) / 10, colorVar: n.colorVar };
+    });
+  });
+}
+
+export function validateCreation(c: Creation): string[] {
+  const errors: string[] = [];
+  if (!c.top.length) errors.push("Choose at least one top note.");
+  if (!c.heart.length) errors.push("Choose at least one heart note.");
+  if (!c.base.length) errors.push("Choose at least one base note.");
+  if (!c.name.trim()) errors.push("Give your perfume a name.");
+  return errors;
+}
+
+// Delivery
+export type DeliveryMethod = "standard" | "express";
+export const FREE_STANDARD_THRESHOLD = 5000;
+export const STANDARD_FEE = 250;
+export const EXPRESS_FEE = 450;
+
+export function deliveryFee(subtotal: number, method: DeliveryMethod): number {
+  if (subtotal <= 0) return 0;
+  if (method === "express") return EXPRESS_FEE;
+  return subtotal >= FREE_STANDARD_THRESHOLD ? 0 : STANDARD_FEE;
+}
+
+export const formatINR = (n: number) =>
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
+
+export function cartSubtotal(lines: { creation: Creation; qty: number }[]): number {
+  return lines.reduce((sum, l) => sum + priceCreation(l.creation).total * l.qty, 0);
+}
