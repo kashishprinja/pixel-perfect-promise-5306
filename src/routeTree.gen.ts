@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CartRouteImport } from './routes/cart'
+import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ConfirmationRouteImport } from './routes/confirmation'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as QuizRouteImport } from './routes/quiz'
@@ -24,6 +26,16 @@ const IndexRoute = IndexRouteImport.update({
 const CartRoute = CartRouteImport.update({
   id: '/cart',
   path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfirmationRoute = ConfirmationRouteImport.update({
+  id: '/confirmation',
+  path: '/confirmation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiscoverRoute = DiscoverRouteImport.update({
@@ -50,6 +62,8 @@ const StudioRoute = StudioRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRoute
+  '/confirmation': typeof ConfirmationRoute
   '/discover': typeof DiscoverRoute
   '/preview': typeof PreviewRoute
   '/quiz': typeof QuizRoute
@@ -58,6 +72,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRoute
+  '/confirmation': typeof ConfirmationRoute
   '/discover': typeof DiscoverRoute
   '/preview': typeof PreviewRoute
   '/quiz': typeof QuizRoute
@@ -67,6 +83,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
+  '/checkout': typeof CheckoutRoute
+  '/confirmation': typeof ConfirmationRoute
   '/discover': typeof DiscoverRoute
   '/preview': typeof PreviewRoute
   '/quiz': typeof QuizRoute
@@ -74,16 +92,42 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cart' | '/discover' | '/preview' | '/quiz' | '/studio'
+  fullPaths:
+    | '/'
+    | '/cart'
+    | '/checkout'
+    | '/confirmation'
+    | '/discover'
+    | '/preview'
+    | '/quiz'
+    | '/studio'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cart' | '/discover' | '/preview' | '/quiz' | '/studio'
+  to:
+    | '/'
+    | '/cart'
+    | '/checkout'
+    | '/confirmation'
+    | '/discover'
+    | '/preview'
+    | '/quiz'
+    | '/studio'
   id:
-    '__root__' | '/' | '/cart' | '/discover' | '/preview' | '/quiz' | '/studio'
+    | '__root__'
+    | '/'
+    | '/cart'
+    | '/checkout'
+    | '/confirmation'
+    | '/discover'
+    | '/preview'
+    | '/quiz'
+    | '/studio'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CartRoute: typeof CartRoute
+  CheckoutRoute: typeof CheckoutRoute
+  ConfirmationRoute: typeof ConfirmationRoute
   DiscoverRoute: typeof DiscoverRoute
   PreviewRoute: typeof PreviewRoute
   QuizRoute: typeof QuizRoute
@@ -104,6 +148,20 @@ declare module '@tanstack/react-router' {
       path: '/cart'
       fullPath: '/cart'
       preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confirmation': {
+      id: '/confirmation'
+      path: '/confirmation'
+      fullPath: '/confirmation'
+      preLoaderRoute: typeof ConfirmationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/discover': {
@@ -140,6 +198,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CartRoute: CartRoute,
+  CheckoutRoute: CheckoutRoute,
+  ConfirmationRoute: ConfirmationRoute,
   DiscoverRoute: DiscoverRoute,
   PreviewRoute: PreviewRoute,
   QuizRoute: QuizRoute,
