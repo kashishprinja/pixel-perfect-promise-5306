@@ -1,0 +1,91 @@
+import { Link } from "@tanstack/react-router";
+import { Menu, ShoppingBag, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useHydrated, useScentify } from "@/lib/store";
+import { cn } from "@/lib/utils";
+
+const NAV = [
+  { to: "/", label: "Home" },
+  { to: "/discover", label: "Discover" },
+  { to: "/quiz", label: "Create Your Perfume" },
+  { to: "/story", label: "Our Story" },
+  { to: "/account", label: "Account" },
+] as const;
+
+export function SiteHeader() {
+  const { cart } = useScentify();
+  const hydrated = useHydrated();
+  const count = hydrated ? cart.reduce((n, l) => n + l.qty, 0) : 0;
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <header
+      className={cn(
+        "sticky top-0 z-40 transition-all duration-500",
+        scrolled || open ? "border-b border-border/70 bg-background/90 backdrop-blur-md" : "bg-transparent",
+      )}
+    >
+      <div className="container-luxe flex h-16 items-center justify-between md:h-20">
+        <button
+          className="-ml-2 p-2 lg:hidden"
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? <X className="size-5" /> : <Menu className="size-5" />}
+        </button>
+
+        <Link to="/" className="font-display text-2xl tracking-[0.3em] md:text-[1.7rem]" onClick={() => setOpen(false)}>
+          SCENTIFY
+        </Link>
+
+        <nav className="hidden items-center gap-9 lg:flex">
+          {NAV.map((n) => (
+            <Link
+              key={n.to}
+              to={n.to}
+              activeOptions={{ exact: n.to === "/" }}
+              className="relative text-[0.72rem] uppercase tracking-[0.22em] text-muted-foreground transition-colors hover:text-foreground"
+              activeProps={{ className: "text-foreground after:absolute after:-bottom-2 after:left-0 after:h-px after:w-full after:bg-gold" }}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+
+        <Link to="/cart" className="relative -mr-2 p-2" aria-label={`Cart, ${count} items`}>
+          <ShoppingBag className="size-5" strokeWidth={1.4} />
+          {count > 0 && (
+            <span className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-gold text-[0.6rem] font-medium text-espresso">
+              {count}
+            </span>
+          )}
+        </Link>
+      </div>
+
+      {open && (
+        <nav className="container-luxe flex flex-col gap-1 pb-6 lg:hidden animate-fade-up">
+          {NAV.map((n) => (
+            <Link
+              key={n.to}
+              to={n.to}
+              onClick={() => setOpen(false)}
+              activeOptions={{ exact: n.to === "/" }}
+              className="border-b border-border/60 py-4 font-display text-2xl text-muted-foreground"
+              activeProps={{ className: "text-foreground" }}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </header>
+  );
+}
