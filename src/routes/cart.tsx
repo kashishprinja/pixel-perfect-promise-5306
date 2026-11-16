@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Minus, Pencil, Plus, X } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { JourneySteps } from "@/components/scentify/JourneySteps";
 import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
@@ -92,6 +93,7 @@ function Cart() {
                         onClick={() => {
                           actions.setDraft(l.creation);
                           actions.removeLine(l.id);
+                          toast(`${l.creation.name} moved back to the Studio`, { description: "Add it to your cart again when you're done." });
                           navigate({ to: "/studio" });
                         }}
                       >

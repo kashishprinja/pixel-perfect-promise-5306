@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CartRouteImport } from './routes/cart'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as QuizRouteImport } from './routes/quiz'
@@ -18,6 +19,11 @@ import { Route as StudioRouteImport } from './routes/studio'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartRoute = CartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiscoverRoute = DiscoverRouteImport.update({
@@ -43,6 +49,7 @@ const StudioRoute = StudioRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cart': typeof CartRoute
   '/discover': typeof DiscoverRoute
   '/preview': typeof PreviewRoute
   '/quiz': typeof QuizRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cart': typeof CartRoute
   '/discover': typeof DiscoverRoute
   '/preview': typeof PreviewRoute
   '/quiz': typeof QuizRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cart': typeof CartRoute
   '/discover': typeof DiscoverRoute
   '/preview': typeof PreviewRoute
   '/quiz': typeof QuizRoute
@@ -65,14 +74,16 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/discover' | '/preview' | '/quiz' | '/studio'
+  fullPaths: '/' | '/cart' | '/discover' | '/preview' | '/quiz' | '/studio'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/discover' | '/preview' | '/quiz' | '/studio'
-  id: '__root__' | '/' | '/discover' | '/preview' | '/quiz' | '/studio'
+  to: '/' | '/cart' | '/discover' | '/preview' | '/quiz' | '/studio'
+  id:
+    '__root__' | '/' | '/cart' | '/discover' | '/preview' | '/quiz' | '/studio'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CartRoute: typeof CartRoute
   DiscoverRoute: typeof DiscoverRoute
   PreviewRoute: typeof PreviewRoute
   QuizRoute: typeof QuizRoute
@@ -86,6 +97,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cart': {
+      id: '/cart'
+      path: '/cart'
+      fullPath: '/cart'
+      preLoaderRoute: typeof CartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/discover': {
@@ -121,6 +139,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CartRoute: CartRoute,
   DiscoverRoute: DiscoverRoute,
   PreviewRoute: PreviewRoute,
   QuizRoute: QuizRoute,
