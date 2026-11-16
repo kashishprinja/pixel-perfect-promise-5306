@@ -114,3 +114,7 @@ export function deliveryFee(subtotal: number, method: DeliveryMethod): number {
 
 export const formatINR = (n: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
+
+export function cartSubtotal(lines: { creation: Creation; qty: number }[]): number {
+  return lines.reduce((sum, l) => sum + priceCreation(l.creation).total * l.qty, 0);
+}
