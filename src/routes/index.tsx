@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import discoveryImage from "../../scentify-discovery.png";
 import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
+import { CustomerStory } from "@/components/scentify/CustomerStory";
 import { SectionTitle } from "@/components/scentify/OptionCard";
 import { FAMILIES, NOTES, noteById, type FamilyId } from "@/lib/catalog";
 import { FEATURED } from "@/lib/collections";
@@ -101,6 +102,8 @@ function Home() {
           </div>
         </div>
       </section>
+
+      <CustomerStory />
 
       {/* Ribbon */}
       <div className="border-y border-border bg-secondary/60">
