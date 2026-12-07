@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Minus, Plus, ShoppingBag, Download, Share2, Bookmark } from "lucide-react";
+import { ArrowLeft, Minus, Plus, ShoppingBag, Share2, Bookmark } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import packagingImg from "@/assets/packaging.jpg";
@@ -31,7 +31,6 @@ function Preview() {
   const hydrated = useHydrated();
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
-  const [passportOpen,setPassportOpen]=useState(false);
   const price = priceCreation(draft);
   const errors = validateCreation(draft);
   const conc = CONCENTRATIONS.find((c) => c.id === draft.concentration);
@@ -55,9 +54,6 @@ function Preview() {
     );
   }
 
-  const passportText=["SCENTIFY — PERSONAL FRAGRANCE PASSPORT",draft.name,(conc?.label??"")+" · "+draft.size+" ml",...(["top","heart","base"] as const).map(t=>t.toUpperCase()+": "+draft[t].map(n=>noteById(n)?.name??n).join(", ")),"Bottle: "+draft.bottle,"Cap: "+draft.cap,"Packaging: "+(pack?.name??""),"Engraving: "+(draft.engraving||"None"),"Price: "+formatINR(price.total)].join("\n");
-  const downloadPassport=()=>{setPassportOpen(true);};
-  const copyPassport=async()=>{try{await navigator.clipboard.writeText(passportText);toast.success("Passport copied");}catch{toast.info("Select and copy the passport text below.");}};
   const shareCreation=async()=>{const message=draft.name+" · "+(conc?.label??"")+" · "+draft.size+" ml | "+[...draft.top,...draft.heart,...draft.base].map(n=>noteById(n)?.name??n).join(", ");try{if(navigator.share){await navigator.share({title:"My Scentify creation",text:message});}else if(navigator.clipboard){await navigator.clipboard.writeText(message);toast.success("Fragrance details copied");}else{toast.info(message);}}catch{toast.info("Sharing was cancelled or unavailable");}};
   const rows = [
     { label: `Essence · ${conc?.label} · ${draft.size} ml`, value: price.essence },
@@ -141,8 +137,7 @@ function Preview() {
             </Link>
           </Button>
 
-          <div className="mt-8 border border-gold/40 bg-champagne-gradient p-5"><p className="eyebrow">A little keepsake</p><h2 className="mt-2 text-2xl">Your fragrance passport</h2><p className="mt-2 text-sm text-muted-foreground">Keep your personalised bottle and fragrance formula as a digital souvenir.</p><div className="mt-4 flex flex-wrap gap-2"><Button variant="outlineLuxe" onClick={downloadPassport}><Download className="size-4"/> View passport</Button><Button variant="outlineLuxe" onClick={()=>void shareCreation()}><Share2 className="size-4"/> Share fragrance</Button><Button variant="outlineLuxe" onClick={()=>{actions.saveToLibrary(draft);toast.success("Saved to your collection");}}><Bookmark className="size-4"/> Save</Button></div></div>
-          {passportOpen&&<section className="mt-5 border border-gold/40 bg-card p-5"><div className="flex items-center justify-between gap-3"><p className="eyebrow">Personal fragrance passport</p><button type="button" className="text-xs underline" onClick={()=>setPassportOpen(false)}>Close</button></div><div className="mx-auto my-3 w-28"><PerfumeBottle creation={draft}/></div><pre className="whitespace-pre-wrap break-words font-sans text-sm leading-7">{passportText}</pre><div className="mt-4 flex flex-wrap gap-2"><Button variant="outlineLuxe" onClick={()=>void copyPassport()}>Copy passport</Button><Button asChild variant="gold"><a download="Scentify-Fragrance-Passport.txt" href={"data:text/plain;charset=utf-8,"+encodeURIComponent(passportText)}>Save text file</a></Button></div><p className="mt-3 text-xs text-muted-foreground">If downloads are blocked inside the embedded preview, open the published site or copy the details.</p></section>}
+          <div className="mt-8 border border-gold/40 bg-champagne-gradient p-5"><p className="eyebrow">Your personal collection</p><h2 className="mt-2 text-2xl">Keep your creation</h2><div className="mt-4 flex flex-wrap gap-2"><Button variant="outlineLuxe" onClick={()=>void shareCreation()}><Share2 className="size-4"/> Share fragrance</Button><Button variant="outlineLuxe" onClick={()=>{actions.saveToLibrary(draft);toast.success("Saved to your collection");}}><Bookmark className="size-4"/> Save</Button></div></div>
           <div className="mt-10 flex items-center gap-5 border-t border-border pt-8">
             <img src={packagingImg} alt="Scentify packaging options" width={1200} height={1200} loading="lazy" className="size-20 object-cover" />
             <p className="text-sm text-muted-foreground">
