@@ -1,12 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
 import { CreationSummary } from "@/components/scentify/CreationSummary";
-import { formatINR, priceCreation } from "@/lib/creation";
+import { DEFAULT_CREATION, formatINR, priceCreation } from "@/lib/creation";
+import { FAMILIES, type FamilyId } from "@/lib/catalog";
 import { QUIZ, profileTitle } from "@/lib/quiz";
 import { actions, useHydrated, useScentify } from "@/lib/store";
 
@@ -23,6 +24,22 @@ export const Route = createFileRoute("/account")({
   }),
   component: Account,
 });
+
+const journalScents = [{id:"floral",name:"Ivory Bloom"},{id:"fresh",name:"Ocean Mist"},{id:"woody",name:"Silent Woods"},{id:"citrus",name:"Sunlit Citrus"}] as const;
+type JournalEntry = {rating:number;freshness:number;sweetness:number;longevity:number;occasion:string;comments:string};
+const blankEntry:JournalEntry={rating:3,freshness:3,sweetness:3,longevity:3,occasion:"Everyday",comments:""};
+function ScentJournal(){
+  const navigate=useNavigate();
+  const [selected,setSelected]=useState<FamilyId>("floral");
+  const [entries,setEntries]=useState<Partial<Record<FamilyId,JournalEntry>>>({});
+  const [ready,setReady]=useState(false);
+  useEffect(()=>{try{const raw=localStorage.getItem("scentify-journal-v1");if(raw)setEntries(JSON.parse(raw));}catch{}setReady(true);},[]);
+  const entry=entries[selected]??blankEntry;
+  const change=(patch:Partial<JournalEntry>)=>{const next={...entries,[selected]:{...entry,...patch}};setEntries(next);try{localStorage.setItem("scentify-journal-v1",JSON.stringify(next));}catch{}};
+  const ranked=journalScents.filter(s=>entries[s.id]).sort((a,b)=>(entries[b.id]?.rating??0)-(entries[a.id]?.rating??0));
+  const best=ranked[0];
+  return <section id="journal" className="mt-16 scroll-mt-24 border-t border-border pt-10"><p className="eyebrow">Your discovery ritual</p><h2 className="mt-2 text-3xl">My Scent Journal</h2><p className="mt-2 text-sm text-muted-foreground">After wearing a sample, record how it feels on your skin. Your notes stay on this device.</p><div className="mt-6 grid gap-6 lg:grid-cols-2"><div className="border border-border bg-card p-5"><label className="block text-sm">Fragrance tried<select className="mt-2 block w-full border border-border bg-background p-3" value={selected} onChange={e=>setSelected(e.target.value as FamilyId)}>{journalScents.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><fieldset disabled={!ready} className="mt-4 space-y-4">{(["rating","freshness","sweetness","longevity"] as const).map(k=><label key={k} className="block text-sm"><span className="flex justify-between"><span className="capitalize">{k==="rating"?"Overall enjoyment":k}</span><span>{entry[k]}/5</span></span><input className="mt-2 w-full accent-gold" type="range" min="1" max="5" value={entry[k]} onChange={e=>change({[k]:Number(e.target.value)})}/></label>)}<label className="block text-sm">Preferred occasion<select className="mt-2 block w-full border border-border bg-background p-3" value={entry.occasion} onChange={e=>change({occasion:e.target.value})}>{["Everyday","Work","Travel","Celebration","Weekend"].map(o=><option key={o}>{o}</option>)}</select></label><label className="block text-sm">Personal impressions<textarea className="mt-2 w-full border border-border bg-background p-3" maxLength={300} value={entry.comments} onChange={e=>change({comments:e.target.value})}/></label><Button type="button" variant="outlineLuxe" onClick={()=>{change({});toast.success("Fragrance impressions saved");}}>Save impressions</Button></fieldset></div><div className="border border-gold/40 bg-champagne-gradient p-6"><p className="eyebrow">Your fragrance direction</p>{best?<><h3 className="mt-3 text-3xl italic">{best.name}</h3><p className="mt-3 text-sm">Your highest-rated recorded sample is {best.name} ({entries[best.id]?.rating}/5). Start with its fragrance recipe and refine it in the Studio.</p><Button variant="gold" className="mt-5" onClick={()=>{const f=FAMILIES.find(x=>x.id===best.id)!;actions.setDraft({...DEFAULT_CREATION,...f.recipe,name:best.name});navigate({to:"/studio"});}}>Create my favourite</Button></>:<p className="mt-3 text-sm">Rate a sample to discover your preferred direction.</p>}<div className="mt-6 space-y-2">{ranked.map(s=><p key={s.id} className="flex justify-between text-sm"><span>{s.name}</span><span>{entries[s.id]?.rating}/5</span></p>)}</div></div></div></section>;
+}
 
 function Account() {
   const { profile, quiz, library, orders } = useScentify();
@@ -107,6 +124,7 @@ function Account() {
         )}
       </section>
 
+      <ScentJournal />
       {/* Library */}
       <section className="mt-16 border-t border-border pt-10">
         <h2 className="text-3xl">Saved creations</h2>
