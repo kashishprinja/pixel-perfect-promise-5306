@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { JourneySteps } from "@/components/scentify/JourneySteps";
 import { OptionCard } from "@/components/scentify/OptionCard";
-import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
+import { PerfumeBottle, BottlePhoto } from "@/components/scentify/PerfumeBottle";
 import { CompositionBar } from "@/components/scentify/CompositionBar";
 import {
   BOTTLES,
@@ -146,8 +146,10 @@ function Studio() {
               <p className="text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">{draft.size} ml · {draft.concentration.toUpperCase()}</p>
             </div>
             <div className="mx-auto mt-1 w-24 sm:w-32 lg:w-56 xl:w-64">
-              <PerfumeBottle creation={draft} />
+              <BottlePhoto bottle={draft.bottle} className="rounded-sm" />
             </div>
+            <p className="mt-2 text-center text-xs text-muted-foreground">Selected bottle photograph</p>
+            <details className="mt-2 text-center"><summary className="cursor-pointer text-xs underline">View live customisation</summary><div className="mx-auto w-32"><PerfumeBottle creation={draft}/></div></details>
             <p className="mt-1 text-center font-display text-lg lg:text-2xl italic">{issue ? "Your Signature" : draft.name.trim() || "Your Signature"}</p>
             <p className="text-center text-xs text-muted-foreground">{CONCENTRATIONS.find(c=>c.id===draft.concentration)?.oil} · {CAPS.find(c=>c.id===draft.cap)?.name}</p>
             <div className="mt-3 hidden lg:block">
