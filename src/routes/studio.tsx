@@ -13,6 +13,7 @@ import {
   BOTTLES,
   FAMILIES,
   CAPS,
+  CAP_SHAPES,
   CONCENTRATIONS,
   ENGRAVING_MAX,
   ENGRAVING_PRICE,
@@ -298,7 +299,8 @@ function Studio() {
               ))}
             </div>
             <p className="mb-3 mt-8 font-display text-xl">Cap finish</p>
-            <div className="flex flex-wrap gap-3">
+            <p className="mb-3 text-xs text-muted-foreground">Choose a finish and see it on your bottle immediately.</p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {CAPS.map((c) => (
                 <button
                   key={c.id}
@@ -306,10 +308,11 @@ function Studio() {
                   aria-pressed={draft.cap === c.id}
                   onClick={() => actions.updateDraft({ cap: c.id })}
                   className={cn(
-                    "flex items-center gap-3 border bg-card px-4 py-3 text-sm transition-all",
+                    "flex flex-col items-center gap-2 border bg-card px-3 py-3 text-sm transition-all",
                     draft.cap === c.id ? "border-gold ring-1 ring-gold/40" : "border-border hover:border-gold-soft",
                   )}
                 >
+                  <div className="w-16"><PerfumeBottle creation={{...draft,cap:c.id}} showLabel={false}/></div>
                   <span
                     className="size-5 rounded-full border border-border"
                     style={{ background: `linear-gradient(120deg, var(--cap-${c.id}-a), var(--cap-${c.id}-b), var(--cap-${c.id}-a))` }}
@@ -319,6 +322,8 @@ function Studio() {
                 </button>
               ))}
             </div>
+            <p className="mb-3 mt-8 font-display text-xl">Cap shape</p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{CAP_SHAPES.map(c=><OptionCard key={c.id} selected={(draft.capShape??"classic")===c.id} onClick={()=>actions.updateDraft({capShape:c.id})} title={c.name} meta={c.price?`+ ${formatINR(c.price)}`:"Included"}><div className="mx-auto w-20"><PerfumeBottle creation={{...draft,capShape:c.id}} showLabel={false}/></div></OptionCard>)}</div>
           </Block>
 
           <Block n="05" title="Packaging" hint="Choose your presentation from three product-style reference images. Final supplier samples may vary.">
