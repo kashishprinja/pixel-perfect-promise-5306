@@ -28,6 +28,7 @@ export function SiteHeader() {
 
   return (
     <header
+      style={{ backgroundColor: "#fffaf2", color: "#30241d", position: "sticky", top: 0, zIndex: 45, isolation: "isolate", borderBottom: "1px solid #d5bf99" }}
       className={cn(
         "sticky top-0 z-[45] border-b border-border bg-background text-foreground transition-shadow duration-300",
         scrolled || open ? "shadow-sm" : "",
@@ -53,6 +54,7 @@ export function SiteHeader() {
               to={n.to}
               activeOptions={{ exact: n.to === "/" }}
               className={cn("relative whitespace-nowrap text-[0.72rem] font-medium uppercase tracking-[0.14em] text-foreground transition-colors hover:text-gold", n.to === "/account" && "border border-gold/60 px-3 py-2")}
+              style={n.to === "/account" ? { backgroundColor: "#30241d", color: "#fffaf2", fontWeight: 600, padding: "10px 14px" } : { color: "#30241d", fontWeight: 600 }}
               activeProps={{ className: "text-foreground after:absolute after:-bottom-2 after:left-0 after:h-px after:w-full after:bg-gold" }}
             >
               {n.to==="/account"?(hydrated&&profile?"My Account":"Login / Sign Up"):n.label}
@@ -60,7 +62,7 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2"><Link to="/account" className="whitespace-nowrap border border-gold/60 px-2 py-2 text-[0.65rem] font-medium uppercase text-foreground lg:hidden" onClick={() => setOpen(false)}>{hydrated&&profile?"Account":"Login"}</Link><Link to="/cart" className="relative -mr-2 p-2" aria-label={`Cart, ${count} items`}>
+        <div className="flex items-center gap-2"><Link to="/account" style={{backgroundColor:"#30241d",color:"#fffaf2",fontWeight:600}} className="whitespace-nowrap border border-gold/60 px-2 py-2 text-[0.65rem] font-medium uppercase text-foreground lg:hidden" onClick={() => setOpen(false)}>{hydrated&&profile?"Account":"Login"}</Link><Link to="/cart" className="relative -mr-2 p-2" aria-label={`Cart, ${count} items`}>
           <ShoppingBag className="size-5" strokeWidth={1.4} />
           {count > 0 && (
             <span className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-gold text-[0.6rem] font-medium text-espresso">
