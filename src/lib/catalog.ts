@@ -14,7 +14,7 @@ export type GlassFinish = "clear" | "frosted" | "blush" | "smoke" | "emerald" | 
 export const GLASS_FINISHES: {id: GlassFinish; name:string; tint:string; price:number}[] = [{id:"clear",name:"Crystal clear",tint:"#ffffff",price:0},{id:"frosted",name:"Frosted ivory",tint:"#eee8df",price:0},{id:"blush",name:"Blush pink",tint:"#cf879c",price:0},{id:"smoke",name:"Smoky grey",tint:"#4f515b",price:100},{id:"emerald",name:"Emerald green",tint:"#39806a",price:100},{id:"amber",name:"Amber glass",tint:"#b87936",price:0}];
 export type CapId = "gold" | "ivory" | "walnut" | "silver" | "rose" | "black" | "crystal";
 export type CapShape = "classic" | "cylinder" | "sphere" | "faceted" | "square";
-export const CAP_SHAPES: {id: CapShape; name: string; price: number}[] = [{id:"classic",name:"Original",price:0},{id:"cylinder",name:"Cylinder",price:0},{id:"sphere",name:"Sphere",price:150},{id:"faceted",name:"Faceted jewel",price:250},{id:"square",name:"Square",price:100}];
+export const CAP_SHAPES: {id: CapShape; name: string; price: number}[] = [{id:"classic",name:"Original",price:0},{id:"cylinder",name:"Cylinder",price:100},{id:"sphere",name:"Sphere",price:200},{id:"faceted",name:"Faceted jewel",price:350},{id:"square",name:"Square",price:100}];
 export type PackagingId = "essential" | "signature" | "heirloom";
 
 export interface Note {
@@ -29,17 +29,17 @@ export interface Note {
 export const NOTES: Note[] = [
   { id: "bergamot", name: "Bergamot", tier: "top", description: "Sparkling Calabrian citrus with a soft floral edge.", price: 0, colorVar: "--note-bergamot" },
   { id: "lemon", name: "Lemon", tier: "top", description: "Sun-bright Amalfi zest, crisp and luminous.", price: 0, colorVar: "--note-lemon" },
-  { id: "pink-pepper", name: "Pink Pepper", tier: "top", description: "A rosy, spiced shimmer that lifts any blend.", price: 50, colorVar: "--note-pink-pepper" },
-  { id: "neroli", name: "Neroli", tier: "top", description: "Orange blossom petals, airy and honeyed.", price: 80, colorVar: "--note-neroli" },
-  { id: "rose", name: "Rose", tier: "heart", description: "Velvet Damask rose, elegant and full-bodied.", price: 100, colorVar: "--note-rose" },
-  { id: "jasmine", name: "Jasmine", tier: "heart", description: "Night-blooming sambac, radiant and soft.", price: 80, colorVar: "--note-jasmine" },
-  { id: "iris", name: "Iris", tier: "heart", description: "Powdery orris butter, cool and refined.", price: 150, colorVar: "--note-iris" },
+  { id: "pink-pepper", name: "Pink Pepper", tier: "top", description: "A rosy, spiced shimmer that lifts any blend.", price: 100, colorVar: "--note-pink-pepper" },
+  { id: "neroli", name: "Neroli", tier: "top", description: "Orange blossom petals, airy and honeyed.", price: 150, colorVar: "--note-neroli" },
+  { id: "rose", name: "Rose", tier: "heart", description: "Velvet Damask rose, elegant and full-bodied.", price: 180, colorVar: "--note-rose" },
+  { id: "jasmine", name: "Jasmine", tier: "heart", description: "Night-blooming sambac, radiant and soft.", price: 150, colorVar: "--note-jasmine" },
+  { id: "iris", name: "Iris", tier: "heart", description: "Powdery orris butter, cool and refined.", price: 300, colorVar: "--note-iris" },
   { id: "lavender", name: "Lavender", tier: "heart", description: "Provençal lavender, herbal and calming.", price: 0, colorVar: "--note-lavender" },
-  { id: "vanilla", name: "Vanilla", tier: "base", description: "Madagascan bourbon vanilla, creamy and warm.", price: 50, colorVar: "--note-vanilla" },
+  { id: "vanilla", name: "Vanilla", tier: "base", description: "Madagascan bourbon vanilla, creamy and warm.", price: 120, colorVar: "--note-vanilla" },
   { id: "musk", name: "Musk", tier: "base", description: "Clean white musk — skin-like and soft.", price: 0, colorVar: "--note-musk" },
-  { id: "sandalwood", name: "Sandalwood", tier: "base", description: "Mysore-style sandalwood, milky and smooth.", price: 120, colorVar: "--note-sandalwood" },
-  { id: "amber", name: "Amber", tier: "base", description: "Golden resins with a glowing, enveloping warmth.", price: 80, colorVar: "--note-amber" },
-  { id: "oud", name: "Oud", tier: "base", description: "Rare agarwood — deep, smoky and opulent.", price: 250, colorVar: "--note-oud" },
+  { id: "sandalwood", name: "Sandalwood", tier: "base", description: "Mysore-style sandalwood, milky and smooth.", price: 250, colorVar: "--note-sandalwood" },
+  { id: "amber", name: "Amber", tier: "base", description: "Golden resins with a glowing, enveloping warmth.", price: 180, colorVar: "--note-amber" },
+  { id: "oud", name: "Oud", tier: "base", description: "Rare agarwood — deep, smoky and opulent.", price: 450, colorVar: "--note-oud" },
 ];
 
 export const TIER_META: Record<Tier, { label: string; subtitle: string; share: number }> = {
@@ -51,9 +51,9 @@ export const TIER_META: Record<Tier, { label: string; subtitle: string; share: n
 export const MAX_NOTES_PER_TIER = 2;
 
 export const SIZES: { id: SizeId; label: string; base: number; noteFactor: number }[] = [
-  { id: 30, label: "30 ml", base: 699, noteFactor: 0.6 },
-  { id: 50, label: "50 ml", base: 1099, noteFactor: 1 },
-  { id: 100, label: "100 ml", base: 1799, noteFactor: 1.7 },
+  { id: 30, label: "30 ml", base: 1990, noteFactor: 0.6 },
+  { id: 50, label: "50 ml", base: 2790, noteFactor: 1 },
+  { id: 100, label: "100 ml", base: 4490, noteFactor: 1.7 },
 ];
 
 export const CONCENTRATIONS: {
@@ -70,8 +70,8 @@ export const CONCENTRATIONS: {
 
 export const BOTTLES: { id: BottleId; name: string; description: string; price: number }[] = [
   { id: "monolith", name: "Monolith", description: "Architectural, heavy-based square flacon.", price: 0 },
-  { id: "facette", name: "Facette", description: "Hand-cut faceted crystal silhouette.", price: 150 },
-  { id: "orb", name: "Orb", description: "A soft, sculptural sphere of glass.", price: 200 },
+  { id: "facette", name: "Facette", description: "Hand-cut faceted crystal silhouette.", price: 250 },
+  { id: "orb", name: "Orb", description: "A soft, sculptural sphere of glass.", price: 350 },
   {id:"tall",name:"Column",description:"Tall minimalist glass bottle.",price:0},
   {id:"oval",name:"Petal",description:"Smooth oval glass silhouette.",price:100},
 ];
@@ -80,16 +80,16 @@ export const CAPS: { id: CapId; name: string; price: number }[] = [
   { id: "gold", name: "Champagne Gold", price: 0 },
   { id: "ivory", name: "Ivory Resin", price: 0 },
   { id: "walnut", name: "Walnut Wood", price: 300 },
-  { id: "silver", name: "Polished Silver", price: 150 },
-  { id: "rose", name: "Rose Gold", price: 200 },
-  { id: "black", name: "Matte Black", price: 100 },
-  { id: "crystal", name: "Crystal Finish", price: 350 },
+  { id: "silver", name: "Polished Silver", price: 180 },
+  { id: "rose", name: "Rose Gold", price: 220 },
+  { id: "black", name: "Matte Black", price: 150 },
+  { id: "crystal", name: "Crystal Finish", price: 400 },
 ];
 
 export const PACKAGING: { id: PackagingId; name: string; description: string; price: number }[] = [
   { id: "essential", name: "Essential Sleeve", description: "Recycled ivory sleeve with gold foil crest.", price: 0 },
-  { id: "signature", name: "Signature Box", description: "Linen-wrapped rigid box, satin ribbon & wax seal.", price: 199 },
-  { id: "heirloom", name: "Heirloom Case", description: "Walnut presentation case lined in velvet.", price: 499 },
+  { id: "signature", name: "Signature Box", description: "Linen-wrapped rigid box, satin ribbon & wax seal.", price: 350 },
+  { id: "heirloom", name: "Heirloom Case", description: "Walnut presentation case lined in velvet.", price: 850 },
 ];
 
 export const ENGRAVING_PRICE = 0;
