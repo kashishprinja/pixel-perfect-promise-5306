@@ -1,5 +1,6 @@
 import { BOTTLES, CAPS, CONCENTRATIONS, PACKAGING, noteById } from "@/lib/catalog";
 import type { Creation } from "@/lib/creation";
+import { bottleColor, labelFont } from "@/lib/personalisation";
 
 export function creationDetails(c: Creation) {
   return [
@@ -8,7 +9,8 @@ export function creationDetails(c: Creation) {
     { label: "Base", value: c.base.map((id) => noteById(id)?.name).join(", ") },
     { label: "Concentration", value: CONCENTRATIONS.find((x) => x.id === c.concentration)?.label ?? "" },
     { label: "Size", value: `${c.size} ml` },
-    { label: "Bottle", value: `${BOTTLES.find((b) => b.id === c.bottle)?.name} · ${CAPS.find((x) => x.id === c.cap)?.name} cap` },
+    { label: "Bottle", value: `${BOTTLES.find((b) => b.id === c.bottle)?.name} · ${bottleColor(c.bottleColor ?? "clear").name} · ${CAPS.find((x) => x.id === c.cap)?.name} cap` },
+    { label: "Label", value: `${labelFont(c.labelFont ?? "cormorant").name} · ${c.labelFontSize ?? 12}px · ${c.labelAlign ?? "center"}` },
     { label: "Packaging", value: PACKAGING.find((p) => p.id === c.packaging)?.name ?? "" },
     ...(c.engraving.trim() ? [{ label: "Engraving", value: `“${c.engraving.trim()}”` }] : []),
   ];

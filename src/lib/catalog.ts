@@ -4,6 +4,7 @@ import citrusImg from "@/assets/family-citrus.jpg";
 import freshImg from "@/assets/family-fresh.jpg";
 import orientalImg from "@/assets/family-oriental.jpg";
 import gourmandImg from "@/assets/family-gourmand.jpg";
+import { PERSONALISED_TEXT_MAX } from "./personalisation";
 
 export type Tier = "top" | "heart" | "base";
 export type FamilyId = "floral" | "woody" | "citrus" | "fresh" | "oriental" | "gourmand";
@@ -83,8 +84,8 @@ export const PACKAGING: { id: PackagingId; name: string; description: string; pr
 ];
 
 export const ENGRAVING_PRICE = 350;
-export const ENGRAVING_MAX = 24;
-export const NAME_MAX = 20;
+export const ENGRAVING_MAX = PERSONALISED_TEXT_MAX;
+export const NAME_MAX = PERSONALISED_TEXT_MAX;
 
 export interface Family {
   id: FamilyId;

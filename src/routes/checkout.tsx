@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Lock } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,6 +26,7 @@ import {
   type CheckoutForm,
 } from "@/lib/checkout";
 import { actions, uid, useHydrated, useScentify } from "@/lib/store";
+import { verifyPersonalisationBatch } from "@/lib/personalisation.functions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/checkout")({
@@ -57,6 +60,7 @@ function Checkout() {
   const { cart, profile } = useScentify();
   const hydrated = useHydrated();
   const navigate = useNavigate();
+  const verifyBatch = useServerFn(verifyPersonalisationBatch);
   const [form, setForm] = useState<CheckoutForm>(EMPTY_CHECKOUT);
   const [method, setMethod] = useState<DeliveryMethod>("standard");
   const [giftNote, setGiftNote] = useState("");
@@ -80,7 +84,7 @@ function Checkout() {
     if (errors[k]) setErrors((er) => ({ ...er, [k]: undefined }));
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs = validateCheckout(form);
     setErrors(errs);
@@ -90,6 +94,20 @@ function Checkout() {
       return;
     }
     setPaying(true);
+    try {
+      const moderation = await verifyBatch({
+        data: { items: cart.map((line) => ({ name: line.creation.name, engraving: line.creation.engraving })) },
+      });
+      if (!moderation.valid) {
+        toast.error("Please return to the Studio and update the flagged personalised text before paying.");
+        setPaying(false);
+        return;
+      }
+    } catch {
+      toast.error("We couldn't verify your personalised text. Your payment has not been processed; please try again.");
+      setPaying(false);
+      return;
+    }
     setTimeout(() => {
       const id = `SCN-${uid()}`;
       actions.placeOrder({
