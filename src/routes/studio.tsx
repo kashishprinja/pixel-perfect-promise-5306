@@ -373,10 +373,10 @@ function Studio() {
       {/* Dedicated assistant, separate from manual controls */}
       {!assistantOpen && <button type="button" onClick={()=>setAssistantOpen(true)} className="fixed bottom-24 right-4 z-50 flex items-center gap-2 rounded-full border border-gold/50 bg-espresso px-4 py-3 text-sm text-espresso-foreground shadow-lg" aria-label="Open Scentify smart assistant"><Sparkles className="size-4"/> Ask Scentify</button>}
       {assistantOpen && <aside role="dialog" aria-label="Scentify smart recommendations" className="fixed bottom-24 right-3 z-50 flex max-h-[calc(100dvh-8rem)] w-[calc(100%-1.5rem)] max-w-[420px] flex-col overflow-hidden border border-gold/50 bg-background shadow-2xl sm:right-5">
-        <div className="flex items-center justify-between border-b border-border bg-champagne-gradient p-4"><div><p className="eyebrow">SCENTIFY · Your scent guide</p><h2 className="text-2xl">Smart recommendations</h2><p className="text-xs text-muted-foreground">Rule-based assistant · no live AI connection</p></div><button type="button" aria-label="Close assistant" onClick={()=>setAssistantOpen(false)} className="p-2"><X className="size-5"/></button></div>
+        <div className="flex items-center justify-between border-b border-border bg-champagne-gradient p-4"><div><p className="eyebrow">SCENTIFY · Your scent guide</p><h2 className="text-2xl">Your Scent Concierge</h2><p className="text-xs text-muted-foreground">Personalised guidance based on your preferences</p></div><button type="button" aria-label="Close assistant" onClick={()=>setAssistantOpen(false)} className="p-2"><X className="size-5"/></button></div>
         <div className="space-y-6 overflow-y-auto p-4">
           <section className="border-b border-border pb-6">
-            <p className="eyebrow">Smart scent advisor · Rule-based demo</p>
+            <p className="eyebrow">Scent Concierge</p>
             <h2 className="mt-2 text-3xl">Describe your ideal fragrance</h2>
             <p className="mt-2 text-sm text-muted-foreground">Try “fresh for college”, “warm vanilla for winter”, or “office meetings”.</p>
             <Input className="mt-4" value={request} onChange={e=>setRequest(e.target.value)} placeholder="Describe an occasion or feeling" />
@@ -408,11 +408,11 @@ function Studio() {
           </section>
 
           <section className="border-b border-border pb-6">
-            <p className="eyebrow">Smart styling · Rule-based demo</p><h2 className="mt-2 text-3xl">Style my entire bottle</h2><p className="mt-2 text-sm text-muted-foreground">Choose a coordinated design inspired by your selected notes, with complimentary styling options.</p>
+            <p className="eyebrow">Signature Styling</p><h2 className="mt-2 text-3xl">Style my entire bottle</h2><p className="mt-2 text-sm text-muted-foreground">Choose a coordinated design inspired by your selected notes, with complimentary styling options.</p>
             <Button variant="gold" className="mt-3" onClick={()=>{const warm=draft.base.some(n=>["vanilla","amber","oud","sandalwood"].includes(n));const floral=draft.heart.some(n=>["rose","jasmine","iris"].includes(n));actions.updateDraft(warm?{glassFinish:"amber",cap:"gold",labelStyle:"classic",font:"Cinzel",packaging:"essential"}:floral?{glassFinish:"blush",cap:"ivory",labelStyle:"botanical",font:"Great Vibes",packaging:"essential"}:{glassFinish:"frosted",cap:"ivory",labelStyle:"minimal",font:"Montserrat",packaging:"essential"});toast.success("Coordinated complimentary styling applied");setAssistantOpen(false);}}>Suggest bottle styling</Button>
           </section>
           <section className="border-b border-border pb-6">
-            <p className="eyebrow">Smart gift finder · Rule-based demo</p>
+            <p className="eyebrow">The Gift Atelier</p>
             <h2 className="mt-2 text-3xl">Find a thoughtful gift</h2>
             <p className="mt-2 text-sm text-muted-foreground">Pick an occasion to create a coordinated, affordable fragrance gift. Personal engraving is complimentary.</p>
             <div className="mt-4 grid grid-cols-2 gap-3">{([{title:"Graduation",family:"citrus",name:"New Horizons"},{title:"Birthday",family:"gourmand",name:"Golden Wishes"},{title:"Festive gift",family:"floral",name:"Festive Bloom"},{title:"Thank you",family:"fresh",name:"Little Joys"}] as const).map(g=>{const f=FAMILIES.find(x=>x.id===g.family)!;return <button type="button" key={g.title} className="overflow-hidden border border-border bg-card text-left hover:border-gold" onClick={()=>{actions.updateDraft({...f.recipe,name:g.name,engraving:g.title,size:30,concentration:"edt",bottle:"monolith",glassFinish:"clear",cap:"gold",capShape:"classic",packaging:"signature",labelStyle:"classic",font:"Playfair Display"});toast.success("Gift design applied. Review your live preview and price.");setAssistantOpen(false);}}><img src={f.image} alt={g.title+" fragrance inspiration"} className="h-24 w-full object-cover"/><span className="block p-3"><span className="block font-display text-xl">{g.title}</span><span className="text-xs text-muted-foreground">{g.name}</span></span></button>;})}</div>
