@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import heroImg from "@/assets/hero-perfume.jpg";
@@ -37,11 +37,18 @@ const STEPS = [
   { n: "04", title: "Receive", text: "Hand-blended, engraved and delivered in your chosen keepsake packaging." },
 ];
 
-function DiscoveryProductPhoto(){return <img src={discoveryImage} alt="Scentify Discovery Set — four miniature fragrance sprays" className="aspect-[4/3] w-full object-contain" width={1200} height={900} loading="lazy"/>;}
+function DiscoveryProductPhoto(){return <img src={discoveryImage} alt="Scentify Discovery Set — four miniature fragrance sprays" className="aspect-[4/3] w-full object-contain" width={1200} height={900} loading="eager" fetchPriority="high" decoding="async"/>;}
 function Home() {
   const navigate = useNavigate();
   const [family,setFamily]=useState<FamilyId>("floral");
   const [discoveryOpen,setDiscoveryOpen]=useState(false);
+  useEffect(() => {
+    // Warm the product image cache after the initial page load, before opening the dialog.
+    const warm = () => { const image = new Image(); image.fetchPriority = "low"; image.src = discoveryImage; };
+    if (document.readyState === "complete") warm();
+    else window.addEventListener("load", warm, { once: true });
+    return () => window.removeEventListener("load", warm);
+  }, []);
   const names: Record<FamilyId,string>={floral:"Ivory Bloom",citrus:"Sunlit Citrus",woody:"Silent Woods",fresh:"Ocean Mist",oriental:"Golden Hour",gourmand:"Vanilla Cloud"};
   const chosen=FAMILIES.find(f=>f.id===family)!;
   const make=(id:FamilyId)=>({...DEFAULT_CREATION,...FAMILIES.find(f=>f.id===id)!.recipe,name:names[id],size:30 as const,concentration:"edt" as const});
