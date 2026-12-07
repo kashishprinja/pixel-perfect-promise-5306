@@ -27,6 +27,9 @@ export interface Creation {
   cap: CapId;
   packaging: PackagingId;
   engraving: string;
+  font?: string;
+  ink?: string;
+  fontSize?: number;
 }
 
 export const DEFAULT_CREATION: Creation = {
@@ -91,12 +94,23 @@ export function composition(c: Creation): CompositionItem[] {
   });
 }
 
+export const FONTS = ["Cormorant Garamond", "Great Vibes", "Playfair Display", "Cinzel", "Montserrat", "Lora", "Dancing Script", "Pinyon Script", "Bodoni Moda", "Libre Baskerville", "Allura", "Sacramento"] as const;
+export function textIssue(value: string): string {
+  const normalized = value.normalize("NFKC").toLowerCase().replace(/[\u200b-\u200f\ufeff]/g, "").replace(/[013457@$]/g, c => ({"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","@":"a","$":"s"} as Record<string,string>)[c] ?? c);
+  const words = normalized.match(/[\p{L}\p{M}]+/gu) ?? [];
+  const blocked = /^(fuck(?:er|ing)?|shit|bitch|asshole|bastard|cunt|chutiya|chutiye|madarchod|motherfucker|behenchod|bhenchod|bhosdike|gaand|gandu|randi|चूतिया|मादरचोद|बहनचोद|भोसड़ीके|गांडू)$/u;
+  const compact = words.join("");
+  if (words.some(w => blocked.test(w) || blocked.test(w.replace(/(.)\1{2,}/g,"$1"))) || blocked.test(compact)) return "Please choose appropriate, non-offensive text.";
+  return "";
+}
 export function validateCreation(c: Creation): string[] {
   const errors: string[] = [];
   if (!c.top.length) errors.push("Choose at least one top note.");
   if (!c.heart.length) errors.push("Choose at least one heart note.");
   if (!c.base.length) errors.push("Choose at least one base note.");
   if (!c.name.trim()) errors.push("Give your perfume a name.");
+  if (c.name.length > 20 || c.engraving.length > 24) errors.push("Personalised text is too long.");
+  if (textIssue(c.name) || textIssue(c.engraving)) errors.push("Please choose appropriate, non-offensive text.");
   return errors;
 }
 
