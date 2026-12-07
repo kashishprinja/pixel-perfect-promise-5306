@@ -55,8 +55,8 @@ export interface PriceBreakdown {
 
 /** Unit price of one bottle, in INR. */
 export function priceCreation(c: Creation): PriceBreakdown {
-  const size = SIZES.find((s) => s.id === c.size) ?? SIZES[1];
-  const conc = CONCENTRATIONS.find((x) => x.id === c.concentration) ?? CONCENTRATIONS[1];
+  const size = SIZES.find((s) => s.id === c.size) ?? SIZES[1]!;
+  const conc = CONCENTRATIONS.find((x) => x.id === c.concentration) ?? CONCENTRATIONS[1]!;
   const noteSum = [...c.top, ...c.heart, ...c.base].reduce(
     (sum, id) => sum + (noteById(id)?.price ?? 0),
     0,

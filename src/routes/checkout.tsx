@@ -41,7 +41,7 @@ export const Route = createFileRoute("/checkout")({
   component: Checkout,
 });
 
-function Field({ label, error, children, className }: { label: string; error?: string; children: ReactNode; className?: string }) {
+function Field({ label, error, children, className }: { label: string; error?: string | undefined; children: ReactNode; className?: string }) {
   return (
     <label className={cn("block", className)}>
       <span className="eyebrow">{label}</span>

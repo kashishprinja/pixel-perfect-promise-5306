@@ -114,7 +114,7 @@ function Studio() {
               <button
                 className="flex items-center gap-1.5 text-[0.66rem] uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground"
                 onClick={() => {
-                  if (!draft.name.trim()) return toast.error("Name your perfume before saving it.");
+                  if (!draft.name.trim()) { toast.error("Name your perfume before saving it."); return; }
                   actions.saveToLibrary(draft);
                   toast.success("Saved to your account");
                 }}

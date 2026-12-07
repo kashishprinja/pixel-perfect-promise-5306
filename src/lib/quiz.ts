@@ -110,7 +110,7 @@ const NAME_IDEAS: Record<FamilyId, string[]> = {
 
 export function profileTitle(a: QuizAnswers): string {
   const fam = familyById(a.family ?? "")?.name ?? "Signature";
-  const p = QUIZ[0].options.find((o) => o.value === a.personality)?.label ?? "Curious";
+  const p = QUIZ[0]!.options.find((o) => o.value === a.personality)?.label ?? "Curious";
   return `The ${p} ${fam}`;
 }
 
@@ -118,12 +118,12 @@ export function profileTitle(a: QuizAnswers): string {
 export function recommendFromQuiz(a: QuizAnswers): Creation {
   const family = familyById(a.family ?? "") ?? familyById("floral")!;
   let base = [...family.recipe.base];
-  if (a.intensity === "bold" && !base.includes("oud")) base = [base[0], "oud"];
-  if (a.intensity === "soft") base = base.includes("musk") ? ["musk"] : [base[0], "musk"].slice(0, 2);
+  if (a.intensity === "bold" && !base.includes("oud")) base = [base[0]!, "oud"];
+  if (a.intensity === "soft") base = base.includes("musk") ? ["musk"] : [base[0]!, "musk"].slice(0, 2);
   const ideas = NAME_IDEAS[family.id];
   return {
     ...DEFAULT_CREATION,
-    name: a.mood === "sensual" || a.mood === "confident" ? ideas[1] : ideas[0],
+    name: a.mood === "sensual" || a.mood === "confident" ? ideas[1]! : ideas[0]!,
     top: [...family.recipe.top],
     heart: [...family.recipe.heart],
     base,

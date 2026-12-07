@@ -26,7 +26,7 @@ function Quiz() {
   const { quiz } = useScentify();
   const navigate = useNavigate();
   const step = Math.min(quiz.step, QUIZ.length - 1);
-  const q = QUIZ[step];
+  const q = QUIZ[step]!;
   const answer = quiz.answers[q.key];
   const progress = quiz.completed ? 100 : Math.round((step / QUIZ.length) * 100);
 
