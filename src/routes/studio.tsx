@@ -259,7 +259,7 @@ function Studio() {
             </div>
           </Block>}
 
-          {stage===3 && <Block n="04" title="Bottle design">
+          {stage===3 && <Block n="04" title="Bottle design" hint="Photographic design references; your live preview reflects the selected customisation.">
             <div className="grid grid-cols-3 gap-3">
               {BOTTLES.map((b) => (
                 <OptionCard
@@ -270,8 +270,8 @@ function Studio() {
                   subtitle={<span className="hidden sm:inline">{b.description}</span>}
                   meta={b.price ? `+ ${formatINR(b.price)}` : "Included"}
                 >
-                  <div className="mx-auto mb-2 w-16 md:w-20">
-                    <PerfumeBottle creation={{ ...draft, bottle: b.id, size: 100 }} showLabel={false} />
+                  <div className="mx-auto mb-2 w-full">
+                    <img src={"/bottle-"+(({tall:"column",oval:"petal"} as Record<string,string>)[b.id]??b.id)+".png"} alt={b.name+" product concept"} className="aspect-square w-full object-cover" loading="lazy" />
                   </div>
                 </OptionCard>
               ))}
