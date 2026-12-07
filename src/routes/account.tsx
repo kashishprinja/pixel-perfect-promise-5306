@@ -48,6 +48,7 @@ function Account() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [authMode,setAuthMode]=useState<"login"|"signup">("signup");
   const [showInsights,setShowInsights]=useState(false);
   useEffect(()=>{if(window.location.hash==="#business-insights")setShowInsights(true);},[]);
   const [wardrobe,setWardrobe]=useState<Record<string,string>>({});
@@ -74,32 +75,41 @@ function Account() {
       </h1>
 
       {!profile ? (
-        <form
-          className="mt-10 max-w-xl border border-border bg-card p-6 md:p-8"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (name.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-              toast.error("Please enter your name and a valid email.");
-              return;
-            }
-            actions.setProfile({ name: name.trim(), email: email.trim() });
-            toast.success("Your profile is saved on this device");
-          }}
-        >
-          <p className="font-display text-2xl">Create your profile</p>
-          <p className="mt-1 text-sm text-muted-foreground">We'll pre-fill checkout and keep your creations together on this device.</p>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <Input placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} className="h-12 rounded-none bg-background" />
-            <Input placeholder="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="h-12 rounded-none bg-background" />
+        <div className="mt-10 max-w-xl border border-border bg-card p-6 md:p-8">
+          <p className="eyebrow">Your personal atelier</p>
+          <div className="mt-5 grid grid-cols-2 gap-2" role="group" aria-label="Account options">
+            <button type="button" aria-pressed={authMode==="login"} onClick={()=>setAuthMode("login")} className={authMode==="login"?"border border-gold bg-champagne-gradient p-3 text-sm":"border border-border p-3 text-sm"}>Log in</button>
+            <button type="button" aria-pressed={authMode==="signup"} onClick={()=>setAuthMode("signup")} className={authMode==="signup"?"border border-gold bg-champagne-gradient p-3 text-sm":"border border-border p-3 text-sm"}>Sign up</button>
           </div>
-          <Button type="submit" variant="luxe" size="lg" className="mt-6">
-            Save profile
-          </Button>
-        </form>
+          <h2 className="mt-6 font-display text-3xl">{authMode==="signup"?"Create your Scentify profile":"Welcome back"}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Save your preferences, explore your fragrance wardrobe and pre-fill checkout.</p>
+          <form className="mt-6 space-y-4" onSubmit={e=>{
+            e.preventDefault();
+            const address=email.trim().toLowerCase();
+            if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)){toast.error("Enter a valid email address.");return;}
+            try{
+              const raw=localStorage.getItem("scentify-local-profile-v1");
+              const saved=raw?JSON.parse(raw) as {name:string;email:string}:null;
+              if(authMode==="login"){
+                if(!saved||saved.email.toLowerCase()!==address){toast.error("No matching local profile. Sign up on this device first.");return;}
+                actions.setProfile(saved);toast.success("Local profile reopened");return;
+              }
+              if(name.trim().length<2){toast.error("Enter your full name.");return;}
+              if(saved&&saved.email.toLowerCase()!==address){toast.error("This device already has a local profile. Log in with its email.");return;}
+              const next={name:name.trim(),email:address};localStorage.setItem("scentify-local-profile-v1",JSON.stringify(next));actions.setProfile(next);toast.success("Your local Scentify profile is ready");
+            }catch{toast.error("Browser storage is unavailable. Please enable local storage.");}
+          }}>
+            {authMode==="signup"&&<label className="block text-sm">Full name<Input required autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder="Your name" className="mt-2 h-12 rounded-none bg-background"/></label>}
+            <label className="block text-sm">Email address<Input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" className="mt-2 h-12 rounded-none bg-background"/></label>
+            <Button type="submit" variant="gold" size="xl" className="w-full">{authMode==="signup"?"Create my profile":"Log in to local profile"}</Button>
+          </form>
+          <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Prototype account: one profile per browser. No password or identity verification is used; this is not secure authentication or private account storage. Use sample details.</p>
+          <Link to="/studio" className="mt-4 inline-block text-xs underline underline-offset-4">Continue shopping as a guest</Link>
+        </div>
       ) : (
         <div className="mt-4 flex items-center gap-6 text-sm text-muted-foreground">
           <span>{profile.email}</span>
-          <button className="underline underline-offset-4 hover:text-foreground" onClick={() => actions.setProfile(null)}>
+          <button className="underline underline-offset-4 hover:text-foreground" onClick={() => {try{localStorage.setItem("scentify-local-profile-v1",JSON.stringify(profile));}catch{}actions.setProfile(null);setAuthMode("login");setEmail(profile.email);}}>
             Sign out
           </button>
         </div>
