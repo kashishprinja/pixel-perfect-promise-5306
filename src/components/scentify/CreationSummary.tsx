@@ -2,6 +2,7 @@ import { BOTTLES, CAPS, CAP_SHAPES, GLASS_FINISHES, CONCENTRATIONS, PACKAGING, n
 import type { Creation } from "@/lib/creation";
 
 export function creationDetails(c: Creation) {
+  if(c.discoverySet)return [{label:"Discovery collection",value:"4 × 5 ml · Floral, Fresh, Woody, Citrus"},{label:"Discovery credit",value:"Full set price redeemable on a future full-size perfume"}];
   return [
     { label: "Top", value: c.top.map((id) => noteById(id)?.name).join(", ") },
     { label: "Heart", value: c.heart.map((id) => noteById(id)?.name).join(", ") },
