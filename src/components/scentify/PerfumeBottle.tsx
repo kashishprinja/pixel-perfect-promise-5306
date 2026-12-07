@@ -47,6 +47,8 @@ export function PerfumeBottle({
   const shape = SHAPES[creation.bottle];
   const scale = SCALE[creation.size] ?? 0.9;
   const conc = CONCENTRATIONS.find((c) => c.id === creation.concentration);
+  const strength = creation.concentration === "edt" ? 0.47 : creation.concentration === "edp" ? 0.79 : 1;
+  const deepening = creation.concentration === "edt" ? 0 : creation.concentration === "edp" ? 0.08 : 0.24;
   const color = (ids: string[], fallback: string) =>
     `var(${noteById(ids[0] ?? "")?.colorVar ?? fallback})`;
   const color2 = (ids: string[], fallback: string) =>
@@ -102,7 +104,8 @@ export function PerfumeBottle({
 
         {/* liquid */}
         <g clipPath={`url(#body-${id})`}>
-          <rect x="0" y={shape.top + 16} width="220" height="200" style={{ fill: `url(#liquid-${id})`, opacity: 0.82 }} />
+          <rect x="0" y={shape.top + 16} width="220" height="200" style={{ fill: `url(#liquid-${id})`, opacity: strength, transition: "opacity .5s ease" }} />
+          <rect x="0" y={shape.top + 16} width="220" height="200" style={{fill:"#9a541d",opacity:deepening, mixBlendMode:"multiply", transition:"opacity .5s ease"}} />
           <rect x="0" y={shape.top + 14} width="220" height="4" style={{ fill: "var(--glass-highlight)", opacity: 0.5 }} />
           {creation.bottle !== "orb" && (
             <rect x="0" y="284" width="220" height="20" style={{ fill: "var(--glass-highlight)", opacity: 0.35 }} />
