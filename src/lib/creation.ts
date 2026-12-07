@@ -2,6 +2,8 @@ import {
   BOTTLES,
   CAPS,
   CAP_SHAPES,
+  GLASS_FINISHES,
+  type GlassFinish,
   type CapShape,
   CONCENTRATIONS,
   ENGRAVING_PRICE,
@@ -26,6 +28,8 @@ export interface Creation {
   concentration: ConcentrationId;
   size: SizeId;
   bottle: BottleId;
+  glassFinish?: GlassFinish;
+  labelStyle?: "classic" | "minimal" | "botanical" | "noir";
   cap: CapId;
   capShape?: CapShape;
   packaging: PackagingId;
@@ -44,7 +48,7 @@ export const DEFAULT_CREATION: Creation = {
   size: 50,
   bottle: "monolith",
   cap: "gold",
-  packaging: "signature",
+  packaging: "essential",
   engraving: "",
 };
 
@@ -68,7 +72,7 @@ export function priceCreation(c: Creation): PriceBreakdown {
     0,
   );
   const essence = roundTo10((size.base + noteSum * size.noteFactor) * conc.multiplier);
-  const bottle = BOTTLES.find((b) => b.id === c.bottle)?.price ?? 0;
+  const bottle = (BOTTLES.find((b) => b.id === c.bottle)?.price ?? 0) + (GLASS_FINISHES.find(b=>b.id===c.glassFinish)?.price ?? 0);
   const cap = (CAPS.find((b) => b.id === c.cap)?.price ?? 0) + (CAP_SHAPES.find(b => b.id === c.capShape)?.price ?? 0);
   const packaging = PACKAGING.find((p) => p.id === c.packaging)?.price ?? 0;
   const engraving = c.engraving.trim() ? ENGRAVING_PRICE : 0;
@@ -119,9 +123,9 @@ export function validateCreation(c: Creation): string[] {
 
 // Delivery
 export type DeliveryMethod = "standard" | "express";
-export const FREE_STANDARD_THRESHOLD = 5000;
-export const STANDARD_FEE = 250;
-export const EXPRESS_FEE = 450;
+export const FREE_STANDARD_THRESHOLD = 1999;
+export const STANDARD_FEE = 99;
+export const EXPRESS_FEE = 199;
 
 export function deliveryFee(subtotal: number, method: DeliveryMethod): number {
   if (subtotal <= 0) return 0;
