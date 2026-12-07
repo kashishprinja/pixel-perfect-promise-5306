@@ -110,6 +110,14 @@
   --cap-ivory-b: oklch(0.98 0.008 85);
   --cap-walnut-a: oklch(0.3 0.045 45);
   --cap-walnut-b: oklch(0.48 0.06 55);
+  --cap-silver-a: #747b83;
+  --cap-silver-b: #f2f5f7;
+  --cap-rose-a: #a66b60;
+  --cap-rose-b: #f7c6b5;
+  --cap-black-a: #151515;
+  --cap-black-b: #55545a;
+  --cap-crystal-a: #aeb9bf;
+  --cap-crystal-b: #fffefa;
   --floor-shadow: oklch(0.3 0.03 50 / 0.18);
 
   /* Ingredient tints used for liquid colour */
