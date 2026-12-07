@@ -57,7 +57,7 @@ function Account() {
 
   return (
     <div className="container-luxe pt-12 md:pt-16">
-      <p className="eyebrow">Account</p>
+      <div className="flex flex-wrap items-center justify-between gap-3"><p className="eyebrow">Account</p><a href="/insights" className="border border-border px-4 py-2 text-xs uppercase tracking-widest hover:border-gold">Business insights ↗</a></div>
       <h1 className="mt-4 text-5xl md:text-6xl">
         {profile ? (
           <>
