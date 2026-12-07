@@ -22,6 +22,7 @@ import {
 
 export interface Creation {
   name: string;
+  discoverySet?: true;
   top: string[];
   heart: string[];
   base: string[];
@@ -52,6 +53,8 @@ export const DEFAULT_CREATION: Creation = {
   engraving: "",
 };
 
+export const DISCOVERY_PRICE = 990;
+export const DISCOVERY_CREATION: Creation = {...DEFAULT_CREATION,name:"The Discovery Set",discoverySet:true};
 const roundTo10 = (n: number) => Math.round(n / 10) * 10;
 
 export interface PriceBreakdown {
@@ -65,6 +68,7 @@ export interface PriceBreakdown {
 
 /** Unit price of one bottle, in INR. */
 export function priceCreation(c: Creation): PriceBreakdown {
+  if(c.discoverySet) return {essence:DISCOVERY_PRICE,bottle:0,cap:0,packaging:0,engraving:0,total:DISCOVERY_PRICE};
   const size = SIZES.find((s) => s.id === c.size) ?? SIZES[1]!;
   const conc = CONCENTRATIONS.find((x) => x.id === c.concentration) ?? CONCENTRATIONS[1]!;
   const noteSum = [...c.top, ...c.heart, ...c.base].reduce(
@@ -111,6 +115,7 @@ export function textIssue(value: string): string {
   return "";
 }
 export function validateCreation(c: Creation): string[] {
+  if(c.discoverySet) return [];
   const errors: string[] = [];
   if (!c.top.length) errors.push("Choose at least one top note.");
   if (!c.heart.length) errors.push("Choose at least one heart note.");
@@ -123,7 +128,7 @@ export function validateCreation(c: Creation): string[] {
 
 // Delivery
 export type DeliveryMethod = "standard" | "express";
-export const FREE_STANDARD_THRESHOLD = 1999;
+export const FREE_STANDARD_THRESHOLD = 3990;
 export const STANDARD_FEE = 99;
 export const EXPRESS_FEE = 199;
 
