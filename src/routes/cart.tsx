@@ -88,7 +88,7 @@ function Cart() {
                           <Plus className="size-3.5" />
                         </button>
                       </div>
-                      <button
+                      {!l.creation.discoverySet && <button
                         className="flex items-center gap-1.5 text-[0.66rem] uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground"
                         onClick={() => {
                           actions.setDraft(l.creation);
@@ -98,7 +98,7 @@ function Cart() {
                         }}
                       >
                         <Pencil className="size-3" /> Edit
-                      </button>
+                      </button>}
                       <span className="font-display text-2xl tabular-nums">{formatINR(unit * l.qty)}</span>
                     </div>
                   </div>
