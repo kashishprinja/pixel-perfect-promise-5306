@@ -9,8 +9,9 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
+import { Insights } from "@/components/scentify/Insights";
 import { trackInsight } from "@/lib/analytics";
 import appCss from "../styles.css?url";
 import { SiteHeader } from "@/components/scentify/SiteHeader";
@@ -129,7 +130,9 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname=useRouterState({select:s=>s.location.pathname});
-  useEffect(()=>{if(pathname!=="/insights")trackInsight("page",pathname);},[pathname]);
+  const [businessView,setBusinessView]=useState(false);
+  useEffect(()=>{const owner=new URLSearchParams(window.location.search).get("view")==="business";setBusinessView(owner);if(!owner&&pathname!=="/insights")trackInsight("page",pathname);},[pathname]);
+  if(businessView)return <QueryClientProvider client={queryClient}><div className="min-h-screen bg-background"><header className="border-b border-border bg-card"><div className="container-luxe flex flex-wrap items-center justify-between gap-4 py-5"><span className="font-display text-2xl tracking-widest">SCENTIFY · BUSINESS</span><a href="/" target="_blank" rel="noopener noreferrer" className="border border-border px-4 py-2 text-sm">Open customer website ↗</a></div></header><main><Insights/></main></div><Toaster position="top-center"/></QueryClientProvider>;
 
   return (
     <QueryClientProvider client={queryClient}>
