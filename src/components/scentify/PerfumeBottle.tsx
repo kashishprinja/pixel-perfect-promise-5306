@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { CONCENTRATIONS, noteById } from "@/lib/catalog";
+import { CONCENTRATIONS, GLASS_FINISHES, noteById } from "@/lib/catalog";
 import { textIssue, type Creation } from "@/lib/creation";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +18,8 @@ const SHAPES = {
     neck: { x: 97, y: 104, w: 26, h: 18 },
     label: { x: 72, y: 176, w: 76, h: 70, r: 0 },
   },
+  tall: {body:"M76 120 H144 Q153 120 153 130 V290 Q153 300 144 300 H76 Q67 300 67 290 V130 Q67 120 76 120Z",top:120,neck:{x:95,y:102,w:30,h:20},label:{x:75,y:172,w:70,h:74,r:1}},
+  oval: {body:"M110 120 C167 120 184 168 175 222 C168 276 148 300 110 300 C72 300 52 276 45 222 C36 168 53 120 110 120Z",top:120,neck:{x:95,y:102,w:30,h:20},label:{x:72,y:170,w:76,h:75,r:15}},
   orb: {
     body: "M110 130 A85 85 0 1 1 109.9 130 Z",
     top: 130,
@@ -62,6 +64,9 @@ export function PerfumeBottle({
   const capA = `var(--cap-${creation.cap}-a)`;
   const capB = `var(--cap-${creation.cap}-b)`;
   const l = shape.label;
+  const glass = GLASS_FINISHES.find(f=>f.id===creation.glassFinish);
+  const labelStyle = creation.labelStyle ?? "classic";
+  const paper = labelStyle === "noir" ? "#252322" : labelStyle === "botanical" ? "#e5ebda" : labelStyle === "minimal" ? "#fffdfa" : "var(--label-paper)";
 
   return (
     <svg
@@ -117,6 +122,7 @@ export function PerfumeBottle({
           <rect x="56" y={shape.top + 14} width="7" height="150" rx="3.5" style={{ fill: "var(--glass-highlight)", opacity: 0.7 }} />
           <rect x="68" y={shape.top + 20} width="3" height="120" rx="1.5" style={{ fill: "var(--glass-highlight)", opacity: 0.45 }} />
         </g>
+        {glass && glass.id!=="clear" && <path d={shape.body} fill={glass.tint} opacity={glass.id==="frosted"?.48:.26} />}
         <path d={shape.body} style={{ fill: "var(--glass)", fillOpacity: 0.18, stroke: "var(--glass-edge)", strokeWidth: 2 }} />
 
         {showLabel && (
@@ -127,15 +133,15 @@ export function PerfumeBottle({
               width={l.w}
               height={l.h}
               rx={l.r}
-              style={{ fill: "var(--label-paper)", stroke: "var(--gold)", strokeWidth: 0.6 }}
+              style={{ fill: paper, stroke: labelStyle === "minimal" ? "transparent" : "var(--gold)", strokeWidth: 0.6 }}
             />
             <text x="110" y={l.y + 15} textAnchor="middle" style={{ fill: "var(--gold)", fontFamily: "var(--font-sans)", fontSize: 5.5, letterSpacing: 2.2 }}>
               SCENTIFY
             </text>
-            <text x="110" y={l.y + l.h / 2 + 4} textAnchor="middle" style={{ fontFamily: creation.font ?? "Cormorant Garamond", fontSize: Math.min(nameSize, creation.fontSize ?? 12), fill: creation.ink ?? "var(--foreground)" }}>
+            <text x="110" y={l.y + l.h / 2 + 4} textAnchor="middle" style={{ fontFamily: creation.font ?? "Cormorant Garamond", fontSize: Math.min(nameSize, creation.fontSize ?? 12), fill: creation.ink ?? (labelStyle==="noir"?"#f5e4bc":"var(--foreground)") }}>
               {name}
             </text>
-            <text x="110" y={l.y + l.h - 10} textAnchor="middle" style={{ fill: "var(--muted-foreground)", fontFamily: "var(--font-sans)", fontSize: 4.6, letterSpacing: 1.4 }}>
+            <text x="110" y={l.y + l.h - 10} textAnchor="middle" style={{ fill: labelStyle==="noir"?"#e8d7bb":"var(--muted-foreground)", fontFamily: "var(--font-sans)", fontSize: 4.6, letterSpacing: 1.4 }}>
               {(conc?.label ?? "").toUpperCase()} · {creation.size} ML
             </text>
           </g>
