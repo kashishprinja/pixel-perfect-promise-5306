@@ -45,7 +45,7 @@ function Home() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative -mt-16 flex min-h-[92svh] items-end overflow-hidden md:-mt-20 md:items-center">
+      <section className="relative -mt-16 flex min-h-[82svh] items-end overflow-hidden md:-mt-20 md:items-center">
         <img
           src={heroImg}
           alt="SCENTIFY signature perfume bottle on travertine in warm sunlight"
@@ -57,7 +57,7 @@ function Home() {
         <div className="container-luxe relative pb-14 pt-32 md:py-0">
           <div className="max-w-xl animate-fade-up">
             <p className="eyebrow">Maison de parfum personnalisé</p>
-            <h1 className="mt-5 text-6xl leading-[0.95] md:text-8xl">
+            <h1 className="mt-5 text-5xl leading-[0.98] sm:text-6xl md:text-7xl">
               Your Scent.
               <br />
               <em className="text-gold-gradient">Your Story.</em>
@@ -66,14 +66,14 @@ function Home() {
               A perfume composed around who you are — your personality, your moods, the moments you want to remember.
             </p>
             <p className="mt-5 inline-block border border-gold/50 bg-background/80 px-4 py-2 text-sm">Bespoke fragrances from ₹1,990 · Complimentary signature engraving</p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Button asChild variant="gold" size="xl">
-                <Link to="/quiz">
-                  Find My Signature Scent <ArrowRight />
+                <Link to="/studio">
+                  Create My Perfume <ArrowRight />
                 </Link>
               </Button>
               <Button asChild variant="outlineLuxe" size="xl">
-                <Link to="/studio">Create My Perfume</Link>
+                <a href="#discovery">Explore Discovery Set</a>
               </Button>
             </div>
           </div>
@@ -99,7 +99,6 @@ function Home() {
         <p className="mt-5 text-lg font-display">{chosen.tagline}</p><p className="mt-2 text-sm text-muted-foreground">{chosen.mood}</p><Button variant="gold" className="mt-6" size="xl" onClick={()=>openStudio(family)}>Make it mine <ArrowRight/></Button></div>
         <div className="relative isolate overflow-hidden border border-border bg-champagne-gradient p-6 text-center"><img src={chosen.image} alt={chosen.name+" inspiration"} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20"/><p className="eyebrow">Interactive fragrance atelier</p><div className="mx-auto w-56 animate-float sm:w-72"><PerfumeBottle creation={make(family)}/></div><h3 className="text-3xl italic">{names[family]}</h3><p className="mt-2 text-sm">{formatINR(priceCreation(make(family)).total)} · 30 ml</p></div>
       </section>
-      <section className="bg-champagne-gradient py-16 md:py-24"><div className="container-luxe"><SectionTitle eyebrow="The Experience Edit" title={<>What does your day <em>smell like?</em></>} center>Explore fragrances inspired by your everyday moments.</SectionTitle><div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">{([{name:"The Everyday Edit",desc:"College & everyday confidence",id:"fresh"},{name:"The Power Edit",desc:"Meetings & professional occasions",id:"woody"},{name:"The Escape Edit",desc:"Travel & summer mornings",id:"citrus"},{name:"The Comfort Edit",desc:"Café visits & quiet weekends",id:"gourmand"},{name:"The Celebration Edit",desc:"Festivities & milestones",id:"oriental"},{name:"The Gifting Edit",desc:"Thoughtful personalised gifts",id:"floral"}] as const).map(e=><button type="button" key={e.id} onClick={()=>openStudio(e.id)} className="group overflow-hidden border border-border bg-card text-left"><div className="overflow-hidden"><img src={FAMILIES.find(f=>f.id===e.id)!.image} alt={e.desc+" fragrance inspiration"} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"/></div><div className="p-4"><h3 className="text-2xl">{e.name}</h3><p className="mt-1 text-xs text-muted-foreground">{e.desc}</p><p className="mt-3 text-xs text-gold">Explore this scent →</p></div></button>)}</div></div></section>
       <section id="discovery" className="container-luxe grid items-center gap-10 py-16 md:py-24 lg:grid-cols-2">
         <div className="bg-champagne-gradient border border-border p-8 text-center"><p className="eyebrow">The discovery collection</p><div className="mx-auto w-56 sm:w-72"><PerfumeBottle creation={DISCOVERY_CREATION}/></div><p className="font-display text-2xl italic">Four fragrances. One signature waiting.</p></div>
         <div><p className="eyebrow">Discover before you commit</p><h2 className="mt-4 text-5xl">The <em>Discovery Set.</em></h2><p className="mt-4 text-muted-foreground">Experience four 5 ml miniature Eau de Parfum sprays: Ivory Bloom, Ocean Mist, Silent Woods and Sunlit Citrus. Find your favourite before creating your signature bottle.</p><p className="mt-5 font-display text-4xl">{formatINR(DISCOVERY_PRICE)} <span className="text-sm text-muted-foreground">· 20 ml total</span></p><div className="mt-5 border border-gold/40 bg-card p-4"><p className="font-display text-xl">Your discovery becomes your credit.</p><p className="mt-2 text-sm">Receive a coupon for the entire set price after checkout. Redeem it once on a future 30, 50 or 100 ml perfume. One coupon per order; delivery excluded.</p></div><Button variant="gold" size="xl" className="mt-6" onClick={()=>{actions.addToCart(DISCOVERY_CREATION);toast.success("Discovery Set added to your cart");navigate({to:"/cart"});}}>Explore the Discovery Set <ArrowRight/></Button></div>
@@ -109,12 +108,13 @@ function Home() {
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{(["floral","fresh","woody","citrus"] as const).map(id=>{const f=FAMILIES.find(x=>x.id===id)!;return <article key={id} className="overflow-hidden border border-border bg-card"><img src={f.image} alt={f.name+" ingredient inspiration"} className="aspect-[4/3] w-full object-cover" loading="lazy"/><div className="p-5"><p className="eyebrow">{f.name} · 5 ml EDP</p><h3 className="mt-2 text-2xl">{names[id]}</h3><p className="mt-2 text-xs text-muted-foreground">{f.tagline}</p><details className="mt-4 border-t border-border pt-3"><summary className="cursor-pointer text-sm">Explore the notes</summary><p className="mt-3 text-sm">{f.description}</p>{(["top","heart","base"] as const).map(t=><p key={t} className="mt-2 text-xs"><strong className="capitalize">{t}: </strong>{f.recipe[t].map(n=>noteById(n)?.name).join(" · ")}</p>)}<p className="mt-3 text-xs text-muted-foreground">Ideal for {f.mood.toLowerCase()}.</p></details><button type="button" className="mt-4 text-xs underline underline-offset-4" onClick={()=>{actions.setDraft({...make(id),concentration:"edp"});navigate({to:"/studio"});}}>Personalise this scent →</button></div></article>;})}</div>
         <p className="mt-4 text-xs text-muted-foreground">Ingredient imagery illustrates the fragrance character; the set illustration shows the proposed presentation.</p>
       </section>
+      <section className="bg-champagne-gradient py-16 md:py-24"><div className="container-luxe"><SectionTitle eyebrow="The Experience Edit" title={<>What does your day <em>smell like?</em></>} center>Explore fragrances inspired by your everyday moments.</SectionTitle><div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">{([{name:"The Everyday Edit",desc:"College & everyday confidence",id:"fresh"},{name:"The Power Edit",desc:"Meetings & professional occasions",id:"woody"},{name:"The Escape Edit",desc:"Travel & summer mornings",id:"citrus"},{name:"The Comfort Edit",desc:"Café visits & quiet weekends",id:"gourmand"},{name:"The Celebration Edit",desc:"Festivities & milestones",id:"oriental"},{name:"The Gifting Edit",desc:"Thoughtful personalised gifts",id:"floral"}] as const).map(e=><button type="button" key={e.id} onClick={()=>openStudio(e.id)} className="group overflow-hidden border border-border bg-card text-left"><div className="overflow-hidden"><img src={FAMILIES.find(f=>f.id===e.id)!.image} alt={e.desc+" fragrance inspiration"} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"/></div><div className="p-4"><h3 className="text-2xl">{e.name}</h3><p className="mt-1 text-xs text-muted-foreground">{e.desc}</p><p className="mt-3 text-xs text-gold">Explore this scent →</p></div></button>)}</div></div></section>
       {/* How it works */}
-      <section className="container-luxe py-24 md:py-32">
+      <section className="container-luxe py-16 md:py-24">
         <SectionTitle eyebrow="The Journey" title={<>From a feeling to <em>a flacon</em></>} center>
           Four quiet steps between you and a fragrance no one else in the world will wear.
         </SectionTitle>
-        <div className="mt-16 grid gap-px overflow-hidden border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-px overflow-hidden border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s) => (
             <div key={s.n} className="bg-background p-8 transition-colors hover:bg-card">
               <p className="font-display text-4xl text-gold">{s.n}</p>
@@ -127,7 +127,7 @@ function Home() {
 
       {/* Featured collections */}
       <section className="bg-champagne-gradient py-24 md:py-32">
-        <div className="container-luxe grid items-center gap-14 lg:grid-cols-2">
+        <div className="container-luxe grid items-center gap-8 lg:gap-14 lg:grid-cols-2">
           <div className="relative">
             <img src={trioImg} alt="Three Scentify bottle designs: Monolith, Facette and Orb" width={1200} height={1200} loading="lazy" className="aspect-[4/5] w-full object-cover shadow-luxe" />
             <div className="absolute -bottom-6 -right-2 hidden bg-background px-6 py-4 shadow-soft md:block">
@@ -202,7 +202,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="container-luxe pb-16 md:pb-24"><SectionTitle eyebrow="The Ingredient Library" title={<>Meet the <em>notes</em></>}>Explore the character of each ingredient before you blend.</SectionTitle><div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{NOTES.map(n=><div key={n.id} className="border border-border bg-card p-4"><div className="mb-3 h-2 rounded-full" style={{background:"var("+n.colorVar+")"}}/><p className="eyebrow">{n.tier} note</p><h3 className="mt-2 text-xl">{n.name}</h3><p className="mt-2 text-xs text-muted-foreground">{n.description}</p><p className="mt-3 text-xs">{n.price?"+"+formatINR(n.price)+" at 50 ml":"Included"}</p></div>)}</div></section>
+      <section className="container-luxe pb-16 md:pb-24"><details className="border border-border p-5"><summary className="cursor-pointer font-display text-2xl">Explore the ingredient library</summary><SectionTitle eyebrow="The Ingredient Library" title={<>Meet the <em>notes</em></>}>Explore the character of each ingredient before you blend.</SectionTitle><div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{NOTES.map(n=><div key={n.id} className="border border-border bg-card p-4"><div className="mb-3 h-2 rounded-full" style={{background:"var("+n.colorVar+")"}}/><p className="eyebrow">{n.tier} note</p><h3 className="mt-2 text-xl">{n.name}</h3><p className="mt-2 text-xs text-muted-foreground">{n.description}</p><p className="mt-3 text-xs">{n.price?"+"+formatINR(n.price)+" at 50 ml":"Included"}</p></div>)}</div></details></section>
       {/* Packaging */}
       <section className="container-luxe grid items-center gap-14 pb-24 md:pb-32 lg:grid-cols-2">
         <div className="order-2 lg:order-1">
