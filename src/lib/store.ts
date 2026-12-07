@@ -1,3 +1,4 @@
+import { trackInsight } from "./analytics";
 import { useSyncExternalStore } from "react";
 import { DEFAULT_CREATION, type Creation, type DeliveryMethod } from "./creation";
 import type { QuizAnswers } from "./quiz";
@@ -123,6 +124,7 @@ export const actions = {
     set((s) => ({ ...s, quiz: { ...s.quiz, step } }));
   },
   completeQuiz() {
+    trackInsight("quiz_complete");
     set((s) => ({ ...s, quiz: { ...s.quiz, completed: true } }));
   },
   resetQuiz() {
@@ -135,6 +137,7 @@ export const actions = {
     set((s) => ({ ...s, draft: { ...s.draft, ...patch } }));
   },
   addToCart(creation: Creation, qty = 1) {
+    trackInsight("add_to_cart",creation.discoverySet?"Discovery Set":"Full-size fragrance");
     set((s) => ({ ...s, cart: [...s.cart, { id: uid("L"), creation: { ...creation }, qty }] }));
   },
   setQty(id: string, qty: number) {
@@ -145,6 +148,7 @@ export const actions = {
     set((s) => ({ ...s, cart: s.cart.filter((l) => l.id !== id) }));
   },
   saveToLibrary(creation: Creation) {
+    trackInsight("save_creation");
     set((s) => ({
       ...s,
       library: [{ id: uid("S"), savedAt: new Date().toISOString(), creation: { ...creation } }, ...s.library],
@@ -154,6 +158,7 @@ export const actions = {
     set((s) => ({ ...s, library: s.library.filter((x) => x.id !== id) }));
   },
   placeOrder(order: Order) {
+    trackInsight("order");
     set((s) => ({ ...s, orders: [order, ...s.orders], cart: [], lastOrderId: order.id, discoveryCoupons:[...s.discoveryCoupons.map(c=>c.code===order.redeemedCoupon?{...c,used:true}:c),...order.lines.filter(l=>l.creation.discoverySet).flatMap(l=>Array.from({length:l.qty},(_,i)=>({code:"DISC-"+order.id.replace("SCN-","")+"-"+(i+1)+"-"+uid(),value:l.unitPrice,used:false,orderId:order.id})))] }));
   },
   setProfile(profile: { name: string; email: string } | null) {
