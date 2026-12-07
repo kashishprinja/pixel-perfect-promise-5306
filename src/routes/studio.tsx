@@ -81,10 +81,10 @@ const scenarios = [
   { title: "Golden evening", family: "oriental", hint: "Festivals and special events" },
 ];
 function PackagingVisual({ kind }: { kind: string }) {
-  return <svg viewBox="0 0 180 120" className="h-auto w-full" role="img" aria-label={kind + " packaging concept illustration"}>
-    <ellipse cx="90" cy="108" rx="65" ry="7" fill="#cbbba5" opacity=".5"/>
-    {kind === "essential" ? <g><path d="M54 14H116L135 29V105H54Z" fill="#f0e6d1" stroke="#bba47d"/><path d="M116 14L135 29V105L116 92Z" fill="#c5b08a"/><rect x="62" y="25" width="46" height="67" fill="none" stroke="#b69b65"/><text x="85" y="62" textAnchor="middle" fontSize="7" fill="#775e38">SCENTIFY</text></g> : kind === "signature" ? <g><rect x="27" y="28" width="126" height="76" rx="3" fill="#e3d1b5" stroke="#b69b65"/><rect x="23" y="20" width="134" height="22" rx="2" fill="#f6eddd" stroke="#b69b65"/><path d="M80 20H97V104H80Z" fill="#a98a59"/><path d="M89 27Q48 -3 61 26Q65 39 89 27Q126 -3 119 26Q112 39 89 27" fill="none" stroke="#a98a59" strokeWidth="5"/><text x="89" y="80" textAnchor="middle" fontSize="8" fill="#634e34">SCENTIFY</text></g> : <g><rect x="21" y="49" width="138" height="57" rx="4" fill="#67432e" stroke="#432b20"/><rect x="21" y="12" width="138" height="39" rx="4" fill="#8f6343" stroke="#432b20"/><rect x="28" y="18" width="124" height="26" fill="#573728" stroke="#be9b66"/><rect x="28" y="55" width="124" height="41" rx="3" fill="#4c2631"/><rect x="81" y="47" width="18" height="10" rx="2" fill="#c9a45e"/><text x="90" y="35" textAnchor="middle" fontSize="8" fill="#e5c997">SCENTIFY</text></g>}
-  </svg>;
+  const essential = kind === "essential";
+  return <div className="w-full overflow-hidden bg-champagne-gradient">
+    {essential ? <img src="https://www.packamor.com/cdn/shop/files/perfumeboxesvertex50ml-2_3ea95245-4602-4d27-a3ed-ed002317b036.jpg?v=1762416528" alt="White folding carton with protective bottle insert — supplier reference" className="aspect-[4/5] w-full object-cover" loading="lazy" referrerPolicy="no-referrer" /> : <svg viewBox={kind === "signature" ? "35 145 635 865" : "555 145 620 985"} className="aspect-[4/5] w-full" role="img" aria-label={kind === "signature" ? "Linen presentation box with satin ribbon" : "Open wooden presentation case with fitted lining"} preserveAspectRatio="xMidYMid slice"><image href={packagingPhoto} width="1200" height="1200"/></svg>}
+  </div>;
 }
 function Studio() {
   const { draft } = useScentify();
@@ -130,20 +130,21 @@ function Studio() {
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
         {/* Live preview */}
-        <aside className="lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
-          <div className="bg-champagne-gradient border border-border p-6 md:p-10">
+        <aside className="sticky top-16 z-20 self-start lg:top-24">
+          <div className="bg-champagne-gradient border border-border p-3 md:p-5 shadow-soft">
             <div className="flex items-center justify-between">
               <p className="eyebrow">Live preview</p>
-              <p className="text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">{draft.size} ml</p>
+              <p className="text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">{draft.size} ml · {draft.concentration.toUpperCase()}</p>
             </div>
-            <div className="mx-auto mt-4 w-36 md:w-44">
+            <div className="mx-auto mt-1 w-24 sm:w-32 lg:w-56 xl:w-64">
               <PerfumeBottle creation={draft} />
             </div>
-            <p className="mt-2 text-center font-display text-3xl italic">{issue ? "Your Signature" : draft.name.trim() || "Your Signature"}</p>
-            <div className="mt-6">
+            <p className="mt-1 text-center font-display text-lg lg:text-2xl italic">{issue ? "Your Signature" : draft.name.trim() || "Your Signature"}</p>
+            <p className="text-center text-xs text-muted-foreground">{CONCENTRATIONS.find(c=>c.id===draft.concentration)?.oil} · {CAPS.find(c=>c.id===draft.cap)?.name}</p>
+            <div className="mt-3 hidden lg:block">
               <CompositionBar creation={draft} />
             </div>
-            <div className="mt-6 flex items-end justify-between border-t border-border pt-5">
+            <div className="mt-3 hidden items-end justify-between border-t border-border pt-3 lg:flex">
               <div>
                 <p className="eyebrow">Your price</p>
                 <p className="font-display text-4xl">{formatINR(price.total)}</p>
@@ -159,7 +160,7 @@ function Studio() {
                 <Bookmark className="size-3.5" /> Save
               </button>
             </div>
-            <Button variant="gold" size="xl" className="mt-6 hidden w-full lg:flex" disabled={!!issue} onClick={goPreview}>
+            <Button variant="gold" size="xl" className="mt-3 hidden w-full lg:flex" disabled={!!issue} onClick={goPreview}>
               Preview & add to cart <ArrowRight />
             </Button>
           </div>
@@ -250,7 +251,7 @@ function Studio() {
             </div>
           </Block>
 
-          <Block n="02" title="Concentration" hint="Higher concentration means richer projection and longer wear.">
+          <Block n="02" title="Concentration" hint="Choose your fragrance oil concentration. The live bottle uses a lighter or deeper colour to illustrate the selected strength.">
             <div className="grid gap-3 sm:grid-cols-3">
               {CONCENTRATIONS.map((c) => (
                 <OptionCard
@@ -260,7 +261,7 @@ function Studio() {
                   title={c.label}
                   subtitle={`${c.oil} · ${c.longevity}`}
                   meta={c.multiplier === 1 ? "Base" : `× ${c.multiplier}`}
-                />
+                ><div className="mx-auto w-14"><PerfumeBottle creation={{...draft,concentration:c.id}} showLabel={false}/></div></OptionCard>
               ))}
             </div>
           </Block>
@@ -320,8 +321,7 @@ function Studio() {
             </div>
           </Block>
 
-          <Block n="05" title="Packaging" hint="Choose your presentation. Illustrations show the three packaging concepts.">
-            <img src={packagingPhoto} alt="Scentify packaging inspiration photograph" className="mb-4 h-44 w-full object-cover" />
+          <Block n="05" title="Packaging" hint="Choose your presentation from three product-style reference images. Final supplier samples may vary.">
             <div className="grid gap-3 sm:grid-cols-3">
               {PACKAGING.map((p) => (
                 <OptionCard
@@ -334,6 +334,7 @@ function Studio() {
                 ><PackagingVisual kind={p.id}/></OptionCard>
               ))}
             </div>
+            <p className="mt-2 text-xs text-muted-foreground">Essential carton image: Packamor supplier reference. Signature and Heirloom: Scentify concept photography.</p>
           </Block>
 
           <Block n="06" title="Name & engraving">
