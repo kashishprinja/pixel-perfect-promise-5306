@@ -23,6 +23,8 @@ export interface Order {
   createdAt: string;
   lines: { creation: Creation; qty: number; unitPrice: number }[];
   subtotal: number;
+  discoveryDiscount?: number;
+  redeemedCoupon?: string;
   delivery: number;
   total: number;
   method: DeliveryMethod;
@@ -38,6 +40,7 @@ export interface SavedCreation {
 }
 
 export interface ScentifyState {
+  discoveryCoupons: {code:string;value:number;used:boolean;orderId:string}[];
   quiz: { answers: QuizAnswers; step: number; completed: boolean };
   draft: Creation;
   cart: CartLine[];
@@ -50,6 +53,7 @@ export interface ScentifyState {
 const KEY = "scentify-state-v1";
 
 export const INITIAL_STATE: ScentifyState = {
+  discoveryCoupons: [],
   quiz: { answers: {}, step: 0, completed: false },
   draft: DEFAULT_CREATION,
   cart: [],
@@ -150,7 +154,7 @@ export const actions = {
     set((s) => ({ ...s, library: s.library.filter((x) => x.id !== id) }));
   },
   placeOrder(order: Order) {
-    set((s) => ({ ...s, orders: [order, ...s.orders], cart: [], lastOrderId: order.id }));
+    set((s) => ({ ...s, orders: [order, ...s.orders], cart: [], lastOrderId: order.id, discoveryCoupons:[...s.discoveryCoupons.map(c=>c.code===order.redeemedCoupon?{...c,used:true}:c),...order.lines.filter(l=>l.creation.discoverySet).flatMap(l=>Array.from({length:l.qty},(_,i)=>({code:"DISC-"+order.id.replace("SCN-","")+"-"+(i+1)+"-"+uid(),value:l.unitPrice,used:false,orderId:order.id})))] }));
   },
   setProfile(profile: { name: string; email: string } | null) {
     set((s) => ({ ...s, profile }));
