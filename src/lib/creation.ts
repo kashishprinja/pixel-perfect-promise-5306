@@ -1,6 +1,8 @@
 import {
   BOTTLES,
   CAPS,
+  CAP_SHAPES,
+  type CapShape,
   CONCENTRATIONS,
   ENGRAVING_PRICE,
   NOTES,
@@ -25,6 +27,7 @@ export interface Creation {
   size: SizeId;
   bottle: BottleId;
   cap: CapId;
+  capShape?: CapShape;
   packaging: PackagingId;
   engraving: string;
   font?: string;
@@ -66,7 +69,7 @@ export function priceCreation(c: Creation): PriceBreakdown {
   );
   const essence = roundTo10((size.base + noteSum * size.noteFactor) * conc.multiplier);
   const bottle = BOTTLES.find((b) => b.id === c.bottle)?.price ?? 0;
-  const cap = CAPS.find((b) => b.id === c.cap)?.price ?? 0;
+  const cap = (CAPS.find((b) => b.id === c.cap)?.price ?? 0) + (CAP_SHAPES.find(b => b.id === c.capShape)?.price ?? 0);
   const packaging = PACKAGING.find((p) => p.id === c.packaging)?.price ?? 0;
   const engraving = c.engraving.trim() ? ENGRAVING_PRICE : 0;
   return { essence, bottle, cap, packaging, engraving, total: essence + bottle + cap + packaging + engraving };
