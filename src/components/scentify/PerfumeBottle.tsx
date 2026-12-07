@@ -2,7 +2,6 @@ import { useId } from "react";
 import { CONCENTRATIONS, noteById } from "@/lib/catalog";
 import type { Creation } from "@/lib/creation";
 import { cn } from "@/lib/utils";
-import { bottleColor, labelColor, labelFont } from "@/lib/personalisation";
 
 const SCALE: Record<number, number> = { 30: 0.8, 50: 0.9, 100: 1 };
 
@@ -53,19 +52,10 @@ export function PerfumeBottle({
   const color2 = (ids: string[], fallback: string) =>
     `var(${noteById(ids[1] ?? ids[0] ?? "")?.colorVar ?? fallback})`;
   const name = creation.name.trim() || "Your Signature";
-  const nameSize = creation.labelFontSize ?? 12;
+  const nameSize = name.length > 14 ? 8.5 : name.length > 10 ? 10 : 12;
   const capA = `var(--cap-${creation.cap}-a)`;
   const capB = `var(--cap-${creation.cap}-b)`;
   const l = shape.label;
-  const glass = bottleColor(creation.bottleColor ?? "clear");
-  const font = labelFont(creation.labelFont ?? "cormorant").family;
-  const ink = labelColor(creation.labelColor ?? "espresso").value;
-  const align = creation.labelAlign ?? "center";
-  const nameX = align === "left" ? l.x + 6 : align === "right" ? l.x + l.w - 6 : l.x + l.w / 2;
-  const textAnchor = align === "left" ? "start" : align === "right" ? "end" : "middle";
-  const placementOffset = creation.labelPlacement === "high" ? -10 : creation.labelPlacement === "low" ? 7 : 0;
-  const nameY = l.y + l.h / 2 + 4 + placementOffset;
-  const maxNameWidth = l.w - 12;
 
   return (
     <svg
@@ -77,9 +67,6 @@ export function PerfumeBottle({
       <defs>
         <clipPath id={`body-${id}`}>
           <path d={shape.body} />
-        </clipPath>
-        <clipPath id={`label-${id}`}>
-          <rect x={l.x} y={l.y} width={l.w} height={l.h} rx={l.r} />
         </clipPath>
         <linearGradient id={`liquid-${id}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" style={{ stopColor: color(creation.top, "--note-bergamot") }} />
@@ -109,7 +96,7 @@ export function PerfumeBottle({
           y={shape.neck.y}
           width={shape.neck.w}
           height={shape.neck.h}
-          style={{ fill: glass.glass, stroke: glass.edge, strokeWidth: 1.5 }}
+          style={{ fill: "var(--glass)", stroke: "var(--glass-edge)", strokeWidth: 1.5 }}
         />
         <Cap bottle={creation.bottle} gradId={`cap-${id}`} />
 
@@ -123,7 +110,7 @@ export function PerfumeBottle({
           <rect x="56" y={shape.top + 14} width="7" height="150" rx="3.5" style={{ fill: "var(--glass-highlight)", opacity: 0.7 }} />
           <rect x="68" y={shape.top + 20} width="3" height="120" rx="1.5" style={{ fill: "var(--glass-highlight)", opacity: 0.45 }} />
         </g>
-        <path d={shape.body} style={{ fill: glass.glass, fillOpacity: 0.3, stroke: glass.edge, strokeWidth: 2 }} />
+        <path d={shape.body} style={{ fill: "var(--glass)", fillOpacity: 0.18, stroke: "var(--glass-edge)", strokeWidth: 2 }} />
 
         {showLabel && (
           <g>
@@ -138,18 +125,9 @@ export function PerfumeBottle({
             <text x="110" y={l.y + 15} textAnchor="middle" style={{ fill: "var(--gold)", fontFamily: "var(--font-sans)", fontSize: 5.5, letterSpacing: 2.2 }}>
               SCENTIFY
             </text>
-            <g clipPath={`url(#label-${id})`}>
-              <text
-                x={nameX}
-                y={nameY}
-                textAnchor={textAnchor}
-                textLength={name.length > 12 ? maxNameWidth : undefined}
-                lengthAdjust={name.length > 12 ? "spacingAndGlyphs" : undefined}
-                style={{ fill: ink, fontFamily: font, fontSize: nameSize }}
-              >
-                {name}
-              </text>
-            </g>
+            <text x="110" y={l.y + l.h / 2 + 4} textAnchor="middle" style={{ fill: "var(--foreground)", fontFamily: "var(--font-display)", fontSize: nameSize, fontStyle: "italic" }}>
+              {name}
+            </text>
             <text x="110" y={l.y + l.h - 10} textAnchor="middle" style={{ fill: "var(--muted-foreground)", fontFamily: "var(--font-sans)", fontSize: 4.6, letterSpacing: 1.4 }}>
               {(conc?.label ?? "").toUpperCase()} · {creation.size} ML
             </text>
@@ -157,7 +135,7 @@ export function PerfumeBottle({
         )}
 
         {creation.engraving.trim() && (
-          <text x="110" y={creation.bottle === "orb" ? 280 : 295} textAnchor="middle" style={{ fill: ink, fontFamily: font, fontSize: Math.max(7, nameSize * 0.65), letterSpacing: 0.3 }}>
+          <text x="110" y={creation.bottle === "orb" ? 280 : 295} textAnchor="middle" style={{ fill: "var(--gold)", fontFamily: "var(--font-display)", fontSize: 8, fontStyle: "italic", letterSpacing: 0.6 }}>
             {creation.engraving.trim()}
           </text>
         )}

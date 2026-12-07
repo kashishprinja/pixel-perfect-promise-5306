@@ -1,7 +1,6 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Loader2, Minus, Pencil, Plus, X } from "lucide-react";
-import { useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, Minus, Pencil, Plus, X } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { JourneySteps } from "@/components/scentify/JourneySteps";
@@ -9,7 +8,6 @@ import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
 import { CreationSummary } from "@/components/scentify/CreationSummary";
 import { FREE_STANDARD_THRESHOLD, cartSubtotal, deliveryFee, formatINR, priceCreation } from "@/lib/creation";
 import { actions, useHydrated, useScentify } from "@/lib/store";
-import { verifyPersonalisationBatch } from "@/lib/personalisation.functions";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -29,30 +27,9 @@ function Cart() {
   const { cart } = useScentify();
   const hydrated = useHydrated();
   const navigate = useNavigate();
-  const verifyBatch = useServerFn(verifyPersonalisationBatch);
-  const [checking, setChecking] = useState(false);
   const subtotal = cartSubtotal(cart);
   const delivery = deliveryFee(subtotal, "standard");
   const remaining = FREE_STANDARD_THRESHOLD - subtotal;
-
-  const goCheckout = async () => {
-    setChecking(true);
-    try {
-      const result = await verifyBatch({
-        data: { items: cart.map((line) => ({ name: line.creation.name, engraving: line.creation.engraving })) },
-      });
-      if (!result.valid) {
-        const item = result.invalidIndex === null ? null : cart[result.invalidIndex];
-        toast.error(`${item?.creation.name ?? "A perfume"}: ${result.message}`);
-        return;
-      }
-      navigate({ to: "/checkout" });
-    } catch {
-      toast.error("We couldn't verify your personalised text. Please try again.");
-    } finally {
-      setChecking(false);
-    }
-  };
 
   return (
     <div className="container-luxe pt-8 md:pt-12">
@@ -151,9 +128,10 @@ function Cart() {
               <span className="eyebrow">Total</span>
               <span className="font-display text-4xl tabular-nums">{formatINR(subtotal + delivery)}</span>
             </div>
-            <Button variant="gold" size="xl" className="mt-6 w-full" onClick={goCheckout} disabled={checking}>
-              {checking ? <Loader2 className="animate-spin" /> : null}
-              {checking ? "Verifying text…" : "Checkout"} {!checking && <ArrowRight />}
+            <Button asChild variant="gold" size="xl" className="mt-6 w-full">
+              <Link to="/checkout">
+                Checkout <ArrowRight />
+              </Link>
             </Button>
             <Button asChild variant="quiet" className="mt-3 w-full">
               <Link to="/studio">Create another perfume</Link>

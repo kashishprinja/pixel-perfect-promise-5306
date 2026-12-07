@@ -15,14 +15,6 @@ import {
   type SizeId,
   type Tier,
 } from "./catalog";
-import {
-  validatePersonalisedText,
-  type BottleColorId,
-  type LabelAlign,
-  type LabelColorId,
-  type LabelFontId,
-  type LabelPlacement,
-} from "./personalisation";
 
 export interface Creation {
   name: string;
@@ -32,14 +24,8 @@ export interface Creation {
   concentration: ConcentrationId;
   size: SizeId;
   bottle: BottleId;
-  bottleColor: BottleColorId;
   cap: CapId;
   packaging: PackagingId;
-  labelFont: LabelFontId;
-  labelFontSize: number;
-  labelColor: LabelColorId;
-  labelAlign: LabelAlign;
-  labelPlacement: LabelPlacement;
   engraving: string;
 }
 
@@ -51,14 +37,8 @@ export const DEFAULT_CREATION: Creation = {
   concentration: "edp",
   size: 50,
   bottle: "monolith",
-  bottleColor: "clear",
   cap: "gold",
   packaging: "signature",
-  labelFont: "cormorant",
-  labelFontSize: 12,
-  labelColor: "espresso",
-  labelAlign: "center",
-  labelPlacement: "middle",
   engraving: "",
 };
 
@@ -116,10 +96,7 @@ export function validateCreation(c: Creation): string[] {
   if (!c.top.length) errors.push("Choose at least one top note.");
   if (!c.heart.length) errors.push("Choose at least one heart note.");
   if (!c.base.length) errors.push("Choose at least one base note.");
-  const name = validatePersonalisedText(c.name, true);
-  const engraving = validatePersonalisedText(c.engraving);
-  if (!name.valid && name.message) errors.push(name.message);
-  if (!engraving.valid && engraving.message) errors.push(engraving.message);
+  if (!c.name.trim()) errors.push("Give your perfume a name.");
   return errors;
 }
 

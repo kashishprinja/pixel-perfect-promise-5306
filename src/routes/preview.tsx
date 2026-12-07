@@ -1,6 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Loader2, Minus, Plus, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import packagingImg from "@/assets/packaging.jpg";
@@ -12,8 +11,6 @@ import { CreationSummary } from "@/components/scentify/CreationSummary";
 import { CONCENTRATIONS, PACKAGING } from "@/lib/catalog";
 import { formatINR, priceCreation, validateCreation } from "@/lib/creation";
 import { actions, useHydrated, useScentify } from "@/lib/store";
-import { verifyPersonalisation } from "@/lib/personalisation.functions";
-import { ScentCharacterMeters, ScentMoodBoard } from "@/components/scentify/ScentExperience";
 
 export const Route = createFileRoute("/preview")({
   head: () => ({
@@ -34,8 +31,6 @@ function Preview() {
   const hydrated = useHydrated();
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
-  const [checking, setChecking] = useState(false);
-  const verify = useServerFn(verifyPersonalisation);
   const price = priceCreation(draft);
   const errors = validateCreation(draft);
   const conc = CONCENTRATIONS.find((c) => c.id === draft.concentration);
@@ -58,24 +53,6 @@ function Preview() {
       </div>
     );
   }
-
-  const addToCart = async () => {
-    setChecking(true);
-    try {
-      const result = await verify({ data: { name: draft.name, engraving: draft.engraving } });
-      if (!result.valid) {
-        toast.error(result.name.message ?? result.engraving.message ?? "Please update your personalised text.");
-        return;
-      }
-      actions.addToCart(draft, qty);
-      toast.success(`${draft.name} added to your cart`);
-      navigate({ to: "/cart" });
-    } catch {
-      toast.error("We couldn't verify your text. Please try again.");
-    } finally {
-      setChecking(false);
-    }
-  };
 
   const rows = [
     { label: `Essence · ${conc?.label} · ${draft.size} ml`, value: price.essence },
@@ -108,9 +85,6 @@ function Preview() {
             <p className="mb-4 font-display text-2xl">Fragrance composition</p>
             <CompositionBar creation={draft} detailed />
           </div>
-
-          <ScentMoodBoard creation={draft} />
-          <ScentCharacterMeters creation={draft} />
 
           <div className="mt-10">
             <p className="mb-4 font-display text-2xl">Details</p>
@@ -147,11 +121,13 @@ function Preview() {
               variant="gold"
               size="xl"
               className="flex-1"
-              onClick={addToCart}
-              disabled={checking}
+              onClick={() => {
+                actions.addToCart(draft, qty);
+                toast.success(`${draft.name} added to your cart`);
+                navigate({ to: "/cart" });
+              }}
             >
-              {checking ? <Loader2 className="animate-spin" /> : <ShoppingBag />}
-              {checking ? "Verifying text…" : `Add to cart · ${formatINR(price.total * qty)}`}
+              <ShoppingBag /> Add to cart · {formatINR(price.total * qty)}
             </Button>
           </div>
           <Button asChild variant="quiet" className="mt-4 px-0">
