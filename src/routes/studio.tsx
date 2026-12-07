@@ -348,6 +348,18 @@ function Studio() {
                 </span>
               </label>
             </div>
+            <label className="mt-4 block">
+              <span className="eyebrow">Need inspiration? Choose a perfume name</span>
+              <select value="" onChange={e=>{if(e.target.value) actions.updateDraft({name:e.target.value});}} className="mt-2 h-12 w-full border border-border bg-card px-3 text-sm text-foreground" aria-label="Suggested perfume names">
+                <option value="">Explore signature names</option>
+                <optgroup label="Inspired by your selected notes">{Array.from(new Set(selectedNotes.flatMap(n=>[n.name+" Essence",n.name+" Mist"]).filter(n=>n.length<=NAME_MAX))).map(n=><option key={n} value={n}>{n}</option>)}</optgroup>
+                <optgroup label="Fresh & uplifting">{["Morning Dew","Citrus Haze","Ocean Mist","Fresh Horizon","Alpine Air"].map(n=><option key={n} value={n}>{n}</option>)}</optgroup>
+                <optgroup label="Floral & elegant">{["Ivory Bloom","Petal Poetry","Jasmine Veil","Botanical Muse","Garden Mist"].map(n=><option key={n} value={n}>{n}</option>)}</optgroup>
+                <optgroup label="Warm & comforting">{["Golden Hour","Vanilla Cloud","Amber Glow","Café Essence","Sandalwood Silk"].map(n=><option key={n} value={n}>{n}</option>)}</optgroup>
+                <optgroup label="Luxury & signature">{["Noor","Velvet Dusk","Quiet Luxury","Lumière","Midnight Muse","Aurelia","Scent of Success"].map(n=><option key={n} value={n}>{n}</option>)}</optgroup>
+              </select>
+              <span className="mt-1 block text-xs text-muted-foreground">Choose a suggestion or type your own name above. Your bottle updates instantly.</span>
+            </label>
             {issue && <p role="alert" className="mt-3 text-sm text-destructive">{issue}</p>}
             <div className="mt-6">
               <p className="eyebrow">Choose your typography</p>
@@ -359,7 +371,7 @@ function Studio() {
               <div className="mt-5 flex flex-wrap items-center gap-4">
                 <label className="text-xs">Text size <input type="range" min={7} max={12} value={draft.fontSize ?? 12} onChange={e => actions.updateDraft({fontSize: Number(e.target.value)})} /></label>
                 <label className="text-xs">Text colour <input type="color" value={draft.ink ?? "#30251d"} onChange={e => actions.updateDraft({ink:e.target.value})} /></label>
-                <button type="button" className="text-xs underline" onClick={()=>setAssistantOpen(true)}>Ask assistant for names</button>
+
               </div>
             </div>
           </Block>
@@ -418,7 +430,7 @@ function Studio() {
             <div className="mt-4 grid grid-cols-2 gap-3">{([{title:"Graduation",family:"citrus",name:"New Horizons"},{title:"Birthday",family:"gourmand",name:"Golden Wishes"},{title:"Festive gift",family:"floral",name:"Festive Bloom"},{title:"Thank you",family:"fresh",name:"Little Joys"}] as const).map(g=>{const f=FAMILIES.find(x=>x.id===g.family)!;return <button type="button" key={g.title} className="overflow-hidden border border-border bg-card text-left hover:border-gold" onClick={()=>{actions.updateDraft({...f.recipe,name:g.name,engraving:g.title,size:30,concentration:"edt",bottle:"monolith",glassFinish:"clear",cap:"gold",capShape:"classic",packaging:"signature",labelStyle:"classic",font:"Playfair Display"});toast.success("Gift design applied. Review your live preview and price.");setAssistantOpen(false);}}><img src={f.image} alt={g.title+" fragrance inspiration"} className="h-24 w-full object-cover"/><span className="block p-3"><span className="block font-display text-xl">{g.title}</span><span className="text-xs text-muted-foreground">{g.name}</span></span></button>;})}</div>
           </section>
 
-          <section><h3 className="text-xl">Name your creation</h3><p className="mt-2 text-xs text-muted-foreground">Choose a name inspired by your selected ingredients.</p><div className="mt-3 flex flex-wrap gap-2">{Array.from(new Set([(selectedNotes[0]?.name??"Golden")+" Essence",(selectedNotes[0]?.name??"Golden")+" Cloud",(selectedNotes[1]?.name??"Ivory")+" Atelier","Golden Hour","Quiet Bloom"].map(n=>n.slice(0,NAME_MAX)))).map(n=><button type="button" key={n} onClick={()=>{actions.updateDraft({name:n});setAssistantOpen(false);toast.success("Name applied");}} className="border border-border px-3 py-2 text-sm hover:border-gold">{n}</button>)}</div></section>
+
         </div>
       </aside>}
       {/* Persistent live preview on every screen */}
