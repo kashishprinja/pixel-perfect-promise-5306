@@ -271,7 +271,14 @@ function Home() {
               <img src={FAMILIES.find(f=>f.id===g.family)!.image} alt={g.occasion+" fragrance inspiration"} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-25" loading="lazy"/>
               <div className="w-28"><PerfumeBottle creation={g.creation}/></div>
             </div>
-            <div className="p-4"><p className="eyebrow">{g.occasion}</p><h3 className="mt-2 text-2xl">{g.title}</h3><p className="mt-2 text-sm text-muted-foreground">{g.description}</p><p className="mt-3 text-xs">{g.creation.size} ml EDP · {g.creation.packaging==="heirloom"?"Walnut case":"Signature box"}</p><p className="mt-3 font-display text-2xl">{formatINR(priceCreation(g.creation).total)}</p>
+            <div className="p-4"><p className="eyebrow">{g.occasion}</p><h3 className="mt-2 text-2xl">{g.title}</h3><p className="mt-2 text-sm text-muted-foreground">{g.description}</p>
+              <div className="mt-4 border-y border-border py-3">
+                <p className="eyebrow">Fragrance notes · {FAMILIES.find(f=>f.id===g.family)?.name}</p>
+                <dl className="mt-3 space-y-2 text-xs">
+                  {([{tier:"top",label:"Top notes",hint:"First impression"},{tier:"heart",label:"Heart notes",hint:"Character of the fragrance"},{tier:"base",label:"Base notes",hint:"Lingering scent"}] as const).map(n=><div key={n.tier}><dt className="font-medium text-foreground">{n.label} <span className="font-normal text-muted-foreground">· {n.hint}</span></dt><dd className="mt-1 text-muted-foreground">{g.creation[n.tier].map(id=>noteById(id)?.name??id).join(" · ")}</dd></div>)}
+                </dl>
+                <details className="mt-3 text-xs"><summary className="cursor-pointer text-foreground underline underline-offset-4">Explore ingredient details</summary><p className="mt-2 text-muted-foreground">{FAMILIES.find(f=>f.id===g.family)?.description}</p>{[...new Set([...g.creation.top,...g.creation.heart,...g.creation.base])].map(id=>{const note=noteById(id);return note?<p key={id} className="mt-2 text-muted-foreground"><strong className="text-foreground">{note.name}:</strong> {note.description}</p>:null;})}</details>
+              </div><p className="mt-3 text-xs">{g.creation.size} ml EDP · {g.creation.packaging==="heirloom"?"Walnut case":"Signature box"}</p><p className="mt-3 font-display text-2xl">{formatINR(priceCreation(g.creation).total)}</p>
             <div className="mt-4 flex flex-col gap-2"><Button variant="gold" onClick={()=>{setGiftsOpen(false);actions.setDraft({...g.creation});navigate({to:"/studio"});}}>Personalise gift <ArrowRight/></Button><Button variant="outlineLuxe" onClick={()=>{actions.addToCart({...g.creation});toast.success(g.title+" added to your cart");setGiftsOpen(false);navigate({to:"/cart"});}}>Add gift to cart</Button></div></div>
           </article>)}
         </div>
