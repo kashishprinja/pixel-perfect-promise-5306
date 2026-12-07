@@ -81,7 +81,7 @@ function Quiz() {
               )}
             </div>
             <p className="mt-10 text-center text-xs text-muted-foreground">
-              Already know what you love?{" "}
+              Already know your fragrance preference?{" "}
               <Link to="/studio" className="text-foreground underline underline-offset-4">Go straight to the Studio</Link>
             </p>
           </div>
