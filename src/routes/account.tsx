@@ -47,6 +47,11 @@ function Account() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [wardrobe,setWardrobe]=useState<Record<string,string>>({});
+  const [wardrobeFilter,setWardrobeFilter]=useState("All");
+  useEffect(()=>{try{const saved=localStorage.getItem("scentify-wardrobe-v1");if(saved)setWardrobe(JSON.parse(saved));}catch{}},[]);
+  const tagScent=(id:string,tag:string)=>{const next={...wardrobe,[id]:tag};setWardrobe(next);try{localStorage.setItem("scentify-wardrobe-v1",JSON.stringify(next));}catch{}};
+  const wardrobeTags=["Everyday","Work","Travel","Celebration","Weekend","Gift"];
 
   if (!hydrated) return <div className="min-h-[70vh]" />;
 
@@ -127,14 +132,14 @@ function Account() {
       <ScentJournal />
       {/* Library */}
       <section className="mt-16 border-t border-border pt-10">
-        <h2 className="text-3xl">Saved creations</h2>
+        <p className="eyebrow">Your personal collection</p><h2 className="mt-2 text-3xl">My Fragrance Wardrobe</h2><p className="mt-2 text-sm text-muted-foreground">Curate a signature fragrance for each part of your life. Saved formulas can be refined or ordered again.</p><div className="mt-4 flex flex-wrap gap-2">{["All",...wardrobeTags].map(tag=><button key={tag} type="button" aria-pressed={wardrobeFilter===tag} onClick={()=>setWardrobeFilter(tag)} className={wardrobeFilter===tag?"border border-gold bg-champagne-gradient px-3 py-2 text-xs":"border border-border px-3 py-2 text-xs"}>{tag}</button>)}</div>
         {library.length === 0 ? (
           <p className="mt-4 text-muted-foreground">
             Save perfumes from the <Link to="/studio" className="text-foreground underline underline-offset-4">Studio</Link> to find them here.
           </p>
         ) : (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {library.map((s) => (
+            {library.filter(s=>wardrobeFilter==="All"||(wardrobe[s.id]??"Everyday")===wardrobeFilter).map((s) => (
               <div key={s.id} className="flex gap-4 border border-border bg-card p-5">
                 <div className="w-16 shrink-0">
                   <PerfumeBottle creation={s.creation} showLabel={false} />
@@ -144,7 +149,7 @@ function Account() {
                   <p className="text-xs text-muted-foreground">
                     {formatINR(priceCreation(s.creation).total)} · {format(new Date(s.savedAt), "d MMM yyyy")}
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.64rem] uppercase tracking-[0.16em]">
+                  <label className="mt-3 block text-xs text-muted-foreground">Wear for<select className="mt-1 block w-full border border-border bg-background p-2 text-foreground" value={wardrobe[s.id]??"Everyday"} onChange={e=>tagScent(s.id,e.target.value)}>{wardrobeTags.map(tag=><option key={tag}>{tag}</option>)}</select></label><div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.64rem] uppercase tracking-[0.16em]">
                     <button
                       className="hover:text-gold"
                       onClick={() => {
@@ -174,6 +179,7 @@ function Account() {
         )}
       </section>
 
+      {library.length>0&&wardrobeFilter!=="All"&&!library.some(s=>(wardrobe[s.id]??"Everyday")===wardrobeFilter)&&<p className="mt-4 text-sm text-muted-foreground">No saved fragrance for this occasion yet.</p>}
       {/* Orders */}
       <section className="mt-16 border-t border-border pt-10">
         <h2 className="text-3xl">Order history</h2>
