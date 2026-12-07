@@ -1,4 +1,5 @@
 import { useId } from "react";
+import discoveryPhoto from "../../../scentify-discovery.png";
 import { CONCENTRATIONS, GLASS_FINISHES, noteById } from "@/lib/catalog";
 import { textIssue, type Creation } from "@/lib/creation";
 import { cn } from "@/lib/utils";
@@ -68,7 +69,7 @@ export function PerfumeBottle({
   const labelStyle = creation.labelStyle ?? "classic";
   const paper = labelStyle === "noir" ? "#252322" : labelStyle === "botanical" ? "#e5ebda" : labelStyle === "minimal" ? "#fffdfa" : "var(--label-paper)";
 
-  if(creation.discoverySet)return <svg viewBox="0 0 220 320" className={cn("h-auto w-full",className)} role="img" aria-label="Four miniature fragrance bottles in a discovery box"><rect x="12" y="48" width="196" height="224" rx="6" fill="#e8dcc6" stroke="#ac8e59"/><rect x="23" y="60" width="174" height="200" fill="#f8f1e5" stroke="#bda779"/><text x="110" y="85" textAnchor="middle" fontSize="10" letterSpacing="2" fill="#80643d">SCENTIFY</text>{["#e4aab7","#9fc6ba","#b48b62","#ecd47d"].map((color,i)=><g key={color} transform={"translate("+(31+i*42)+" 0)"}><rect x="6" y="105" width="24" height="35" rx="2" fill="#aa8c52"/><rect x="3" y="140" width="30" height="92" rx="4" fill={color} stroke="#b5a080"/><rect x="7" y="170" width="22" height="28" fill="#fff8e9"/><text x="18" y="187" textAnchor="middle" fontSize="5" fill="#765c3a">5 ML</text></g>)}<text x="110" y="248" textAnchor="middle" fontSize="8" fill="#80643d">THE DISCOVERY SET</text></svg>;
+  if (creation.discoverySet) return <img src={discoveryPhoto} alt="Scentify Discovery Set — four miniature 5 ml perfume sprays in a presentation box" className={cn("h-auto w-full object-contain", className)} loading="lazy" />;
   return (
     <svg
       viewBox="0 0 220 320"
