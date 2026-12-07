@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { JourneySteps } from "@/components/scentify/JourneySteps";
 import { OptionCard } from "@/components/scentify/OptionCard";
-import { PerfumeBottle, BottlePhoto } from "@/components/scentify/PerfumeBottle";
+import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
 import { CompositionBar } from "@/components/scentify/CompositionBar";
 import {
   BOTTLES,
@@ -146,10 +146,8 @@ function Studio() {
               <p className="text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">{draft.size} ml · {draft.concentration.toUpperCase()}</p>
             </div>
             <div className="mx-auto mt-1 w-24 sm:w-32 lg:w-56 xl:w-64">
-              <BottlePhoto bottle={draft.bottle} className="rounded-sm" />
+              <PerfumeBottle creation={draft} />
             </div>
-            <p className="mt-2 text-center text-xs text-muted-foreground">Selected bottle photograph</p>
-            <details className="mt-2 text-center"><summary className="cursor-pointer text-xs underline">View live customisation</summary><div className="mx-auto w-32"><PerfumeBottle creation={draft}/></div></details>
             <p className="mt-1 text-center font-display text-lg lg:text-2xl italic">{issue ? "Your Signature" : draft.name.trim() || "Your Signature"}</p>
             <p className="text-center text-xs text-muted-foreground">{CONCENTRATIONS.find(c=>c.id===draft.concentration)?.oil} · {CAPS.find(c=>c.id===draft.cap)?.name}</p>
             <div className="mt-3 hidden lg:block">
@@ -261,7 +259,7 @@ function Studio() {
             </div>
           </Block>}
 
-          {stage===3 && <Block n="04" title="Bottle design" hint="Photographic design references; your live preview reflects the selected customisation.">
+          {stage===3 && <Block n="04" title="Bottle design" hint="Choose a bottle shape. Every preview reflects your current customisation.">
             <div className="grid grid-cols-3 gap-3">
               {BOTTLES.map((b) => (
                 <OptionCard
@@ -273,7 +271,7 @@ function Studio() {
                   meta={b.price ? `+ ${formatINR(b.price)}` : "Included"}
                 >
                   <div className="mx-auto mb-2 w-full">
-                    <img src={"/bottle-"+(({tall:"column",oval:"petal"} as Record<string,string>)[b.id]??b.id)+".png"} alt={b.name+" product concept"} className="aspect-square w-full object-cover" loading="lazy" />
+                    <PerfumeBottle creation={{...draft,bottle:b.id}}/>
                   </div>
                 </OptionCard>
               ))}
