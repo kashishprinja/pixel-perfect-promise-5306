@@ -85,8 +85,9 @@ function Checkout() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (contentError) return;
+    if (contentError || paying || !cart.length) return;
     const errs = validateCheckout(form);
+    if (form.cardNumber.replace(/\D/g, "") !== "4242424242424242") errs.cardNumber = "Use only the demonstration card 4242 4242 4242 4242.";
     setErrors(errs);
     if (Object.keys(errs).length) {
       const first = Object.keys(errs)[0];
@@ -138,6 +139,7 @@ function Checkout() {
     <div className="container-luxe pt-8 md:pt-12">
       <JourneySteps current="/checkout" />
       <h1 className="mt-10 text-5xl md:text-6xl">Checkout</h1>
+      <div className="mt-5 border border-gold/40 bg-card p-5"><p className="eyebrow">College project · Demo checkout</p><p className="mt-2 text-sm">No real payment or delivery. Use sample details only.</p><Button type="button" variant="gold" className="mt-3" onClick={()=>{setForm({fullName:"Demo Customer",email:"demo@example.com",phone:"9999999999",address:"12 Sample Avenue",city:"Delhi",postcode:"110001",country:"India",cardName:"Demo Customer",cardNumber:"4242 4242 4242 4242",expiry:"12/35",cvc:"123"});setErrors({});}}>Fill demo address & payment</Button></div>
 
       <form onSubmit={submit} noValidate className="mt-10 grid gap-12 lg:grid-cols-[1fr_400px]">
         <div className="space-y-12">
@@ -220,13 +222,13 @@ function Checkout() {
                 <Input name="cardName" autoComplete="cc-name" value={form.cardName} onChange={set("cardName")} className={inputCls} />
               </Field>
               <Field label="Card number" error={errors.cardNumber} className="sm:col-span-2">
-                <Input name="cardNumber" inputMode="numeric" autoComplete="cc-number" placeholder="0000 0000 0000 0000" value={form.cardNumber} onChange={set("cardNumber")} className={cn(inputCls, "tracking-widest")} />
+                <Input name="cardNumber" inputMode="numeric" autoComplete="off" placeholder="0000 0000 0000 0000" value={form.cardNumber} onChange={set("cardNumber")} className={cn(inputCls, "tracking-widest")} />
               </Field>
               <Field label="Expiry" error={errors.expiry}>
-                <Input name="expiry" inputMode="numeric" autoComplete="cc-exp" placeholder="MM/YY" value={form.expiry} onChange={set("expiry")} className={inputCls} />
+                <Input name="expiry" inputMode="numeric" autoComplete="off" placeholder="MM/YY" value={form.expiry} onChange={set("expiry")} className={inputCls} />
               </Field>
               <Field label="CVC" error={errors.cvc}>
-                <Input name="cvc" inputMode="numeric" autoComplete="cc-csc" placeholder="123" value={form.cvc} onChange={set("cvc")} className={inputCls} />
+                <Input name="cvc" inputMode="numeric" autoComplete="off" placeholder="123" value={form.cvc} onChange={set("cvc")} className={inputCls} />
               </Field>
             </div>
           </section>
@@ -270,7 +272,7 @@ function Checkout() {
                 <Loader2 className="animate-spin" /> Processing payment…
               </>
             ) : (
-              <>Pay {formatINR(total)}</>
+              <>Place demo order · {formatINR(total)}</>
             )}
           </Button>
         </aside>
