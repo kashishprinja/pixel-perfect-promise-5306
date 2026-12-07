@@ -14,6 +14,8 @@ import {
   deliveryFee,
   formatINR,
   priceCreation,
+  validateCreation,
+  textIssue,
   type DeliveryMethod,
 } from "@/lib/creation";
 import {
@@ -67,6 +69,7 @@ function Checkout() {
     if (profile) setForm((f) => ({ ...f, fullName: f.fullName || profile.name, email: f.email || profile.email }));
   }, [profile]);
 
+  const contentError = cart.some(l => validateCreation(l.creation).length > 0) ? "Please remove invalid personalised items and return to the studio." : textIssue(giftNote);
   const subtotal = cartSubtotal(cart);
   const delivery = deliveryFee(subtotal, method);
   const total = subtotal + delivery;
@@ -82,6 +85,7 @@ function Checkout() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (contentError) return;
     const errs = validateCheckout(form);
     setErrors(errs);
     if (Object.keys(errs).length) {
@@ -195,6 +199,7 @@ function Checkout() {
               ))}
             </div>
 
+            {contentError && <p role="alert" className="mt-4 text-sm text-destructive">{contentError}</p>}
             <Field label="Gift note (optional)" className="mt-6">
               <Textarea value={giftNote} maxLength={200} onChange={(e) => setGiftNote(e.target.value)} placeholder="Handwritten on our ivory card…" className="min-h-24 rounded-none bg-card" />
             </Field>
@@ -259,7 +264,7 @@ function Checkout() {
             <span className="eyebrow">Total</span>
             <span className="font-display text-4xl tabular-nums">{formatINR(total)}</span>
           </div>
-          <Button type="submit" variant="gold" size="xl" className="mt-6 w-full" disabled={paying}>
+          <Button type="submit" variant="gold" size="xl" className="mt-6 w-full" disabled={paying || !!contentError}>
             {paying ? (
               <>
                 <Loader2 className="animate-spin" /> Processing payment…
