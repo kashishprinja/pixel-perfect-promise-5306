@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import heroImg from "@/assets/hero-perfume.jpg";
 import trioImg from "@/assets/collection-trio.jpg";
@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import discoveryImage from "../../scentify-discovery.png";
 import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
-import { CustomerStory } from "@/components/scentify/CustomerStory";
 import { SectionTitle } from "@/components/scentify/OptionCard";
 import { FAMILIES, NOTES, noteById, type FamilyId } from "@/lib/catalog";
 import { FEATURED } from "@/lib/collections";
@@ -36,6 +35,7 @@ function Home() {
   const [discoveryOpen,setDiscoveryOpen]=useState(false);
   const [giftsOpen,setGiftsOpen]=useState(false);
   const [selectedGift,setSelectedGift]=useState<string|null>(null);
+  const [scentMatch,setScentMatch]=useState<FamilyId>("fresh");
   useEffect(() => {
     // Warm the product image cache after the initial page load, before opening the dialog.
     const warm = () => { const image = new Image(); image.fetchPriority = "low"; image.src = discoveryImage; };
@@ -106,9 +106,22 @@ function Home() {
         </div>
       </div>
 
-      <CustomerStory />
-
-      <section className="bg-champagne-gradient py-12 md:py-16"><div className="container-luxe"><SectionTitle eyebrow="The Experience Edit" title={<>What does your day <em>smell like?</em></>} center>Explore fragrances inspired by your everyday moments.</SectionTitle><div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">{([{name:"The Everyday Edit",desc:"College & everyday confidence",id:"fresh"},{name:"The Power Edit",desc:"Meetings & professional occasions",id:"woody"},{name:"The Escape Edit",desc:"Travel & summer mornings",id:"citrus"},{name:"The Comfort Edit",desc:"Café visits & quiet weekends",id:"gourmand"},{name:"The Celebration Edit",desc:"Festivities & milestones",id:"oriental"},{name:"The Gifting Edit",desc:"Thoughtful personalised gifts",id:"floral"}] as const).map(e=><button type="button" key={e.id} onClick={()=>e.id==="floral"?setGiftsOpen(true):openStudio(e.id)} className="group overflow-hidden border border-border bg-card text-left"><div className="overflow-hidden"><img src={FAMILIES.find(f=>f.id===e.id)!.image} alt={e.desc+" fragrance inspiration"} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"/></div><div className="p-4"><h3 className="text-2xl">{e.name}</h3><p className="mt-1 text-xs text-muted-foreground">{e.desc}</p><p className="mt-3 text-xs text-gold">Explore this scent →</p></div></button>)}</div></div></section>
+      <section className="bg-champagne-gradient py-12 md:py-16">
+        <div className="container-luxe">
+          <SectionTitle eyebrow="The Scent Memory Studio" title={<>If you could bottle <em>a moment...</em></>} center>Choose a familiar scent or experience. Discover a fragrance inspired by it, before you decide to buy.</SectionTitle>
+          <div className="mt-8 grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {([{id:"fresh",title:"Fresh linen",occasion:"College & everyday",subtitle:"Clean, airy, comforting"},{id:"floral",title:"A flower garden",occasion:"Birthdays & gifting",subtitle:"Soft, blooming, graceful"},{id:"citrus",title:"Freshly sliced citrus",occasion:"Travel & summer",subtitle:"Bright, zesty, uplifting"},{id:"woody",title:"A quiet forest",occasion:"Work & meetings",subtitle:"Earthy, smooth, refined"},{id:"gourmand",title:"A vanilla café",occasion:"Relaxed weekends",subtitle:"Creamy, warm, comforting"},{id:"oriental",title:"Warm festive spices",occasion:"Weddings & celebrations",subtitle:"Rich, warm, expressive"}] as const).map(e=><button type="button" key={e.id} aria-pressed={scentMatch===e.id} onClick={()=>setScentMatch(e.id)} className={"group overflow-hidden border bg-card text-left transition-all "+(scentMatch===e.id?"border-gold ring-2 ring-gold/50":"border-border hover:border-gold")}><div className="relative overflow-hidden"><img src={FAMILIES.find(f=>f.id===e.id)!.image} alt={e.title+" fragrance inspiration"} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105"/>{scentMatch===e.id&&<span className="absolute right-2 top-2 bg-espresso px-2 py-1 text-[10px] text-white">Selected</span>}</div><div className="p-3"><h3 className="text-xl">{e.title}</h3><p className="mt-1 text-xs text-muted-foreground">{e.occasion}</p><p className="mt-1 text-xs">{e.subtitle}</p></div></button>)}
+            </div>
+            {FAMILIES.filter(f=>f.id===scentMatch).map(f=><article key={f.id} className="border border-gold/40 bg-card p-5 md:p-7" aria-live="polite">
+              <div className="flex items-center gap-4"><div className="w-24 shrink-0 sm:w-32"><PerfumeBottle creation={make(f.id)}/></div><div><p className="eyebrow">Your scent match</p><h3 className="mt-2 text-3xl">{names[f.id]}</h3><p className="mt-1 text-sm">{f.name} · {f.tagline}</p><p className="mt-2 font-display text-xl">{formatINR(priceCreation(make(f.id)).total)} <span className="font-sans text-xs text-muted-foreground">/ 30 ml EDT</span></p></div></div>
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{f.description}</p>
+              <div className="mt-4 space-y-3 border-y border-border py-4">{(["top","heart","base"] as const).map(t=><div key={t}><p className="text-xs font-medium capitalize">{t} notes</p><div className="mt-1 flex flex-wrap gap-2">{f.recipe[t].map(id=><span key={id} className="inline-flex items-center gap-2 border border-border px-2 py-1 text-xs"><span className="size-3 rounded-full border border-border" style={{background:"var("+noteById(id)?.colorVar+")"}}/>{noteById(id)?.name??id}</span>)}</div></div>)}</div>
+              <div className="mt-5 flex flex-col gap-2"><Button variant="gold" onClick={()=>openStudio(f.id)}>Personalise this fragrance <ArrowRight/></Button><Button variant="outlineLuxe" onClick={()=>setDiscoveryOpen(true)}>Explore Discovery Set</Button></div><p className="mt-3 text-xs text-muted-foreground">A starting recommendation based on your selection, not a physical scent test.</p>
+            </article>)}
+          </div>
+        </div>
+      </section>
       {/* Featured collections */}
       <section className="bg-background py-12 md:py-16">
         <div className="container-luxe grid items-center gap-8 lg:gap-14 lg:grid-cols-2">
@@ -167,7 +180,7 @@ function Home() {
       </section>
 
       <section className="container-luxe pb-8 md:pb-12"><details className="border border-border p-5"><summary className="cursor-pointer font-display text-2xl">Explore the ingredient library</summary><SectionTitle eyebrow="The Ingredient Library" title={<>Meet the <em>notes</em></>}>Explore the character of each ingredient before you blend.</SectionTitle><div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{NOTES.map(n=><div key={n.id} className="border border-border bg-card p-4"><div className="mb-3 h-2 rounded-full" style={{background:"var("+n.colorVar+")"}}/><p className="eyebrow">{n.tier} note</p><h3 className="mt-2 text-xl">{n.name}</h3><p className="mt-2 text-xs text-muted-foreground">{n.description}</p><p className="mt-3 text-xs">{n.price?"+"+formatINR(n.price)+" at 50 ml":"Included"}</p></div>)}</div></details></section>
-      <section className="container-luxe pb-16 md:pb-24"><div className="border border-gold/40 bg-champagne-gradient p-8 text-center"><p className="eyebrow">Discover something unexpected</p><h2 className="mt-3 text-4xl">Surprise me.</h2><p className="mt-3 text-sm text-muted-foreground">Let our atelier pick a coordinated fragrance for you.</p><Button variant="gold" className="mt-5" onClick={()=>openStudio(FAMILIES[Math.floor(Math.random()*FAMILIES.length)]!.id)}>Reveal my fragrance <Sparkles/></Button></div><div className="mx-auto mt-12 max-w-3xl"><h2 className="mb-5 text-3xl">A few things to know</h2>{[["Can I personalise my bottle?","Yes. Choose the shape, glass finish, cap, label, font and engraving in the Studio."],["What is complimentary?","Signature engraving, classic bottle and essential protective packaging are included. Premium finishes and gift cases are available as upgrades."],["Can I smell the fragrance online?","Our descriptions and visual associations help you explore the notes, but cannot replace a physical sample."],["Can I save my creation?","Yes. Save your formula in the Studio or download a fragrance passport from the final preview." ]].map(([q,a])=><details key={q} className="border-t border-border py-4"><summary className="cursor-pointer font-display text-xl">{q}</summary><p className="mt-2 text-sm text-muted-foreground">{a}</p></details>)}</div></section>
+      <section className="container-luxe pb-16 md:pb-24"><div className="mx-auto max-w-3xl"><h2 className="mb-5 text-3xl">A few things to know</h2>{[["Can I personalise my bottle?","Yes. Choose the shape, glass finish, cap, label, font and engraving in the Studio."],["What is complimentary?","Signature engraving, classic bottle and essential protective packaging are included. Premium finishes and gift cases are available as upgrades."],["Can I smell the fragrance online?","Our descriptions and visual associations help you explore the notes, but cannot replace a physical sample."],["Can I save my creation?","Yes. Save your formula in the Studio or download a fragrance passport from the final preview." ]].map(([q,a])=><details key={q} className="border-t border-border py-4"><summary className="cursor-pointer font-display text-xl">{q}</summary><p className="mt-2 text-sm text-muted-foreground">{a}</p></details>)}</div></section>
     </div>
     <DialogContent className="max-h-[90dvh] w-[95vw] max-w-5xl overflow-y-auto p-5 md:p-8">
       <DialogTitle className="pr-8 font-display text-3xl md:text-4xl">The Discovery Set</DialogTitle>
