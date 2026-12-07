@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Bookmark } from "lucide-react";
+import { ArrowRight, Bookmark, Sparkles, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import packagingPhoto from "@/assets/packaging.jpg";
 import { toast } from "sonner";
@@ -91,6 +91,7 @@ function Studio() {
   const { draft } = useScentify();
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [request, setRequest] = useState("");
   const [budget, setBudget] = useState(1500);
   const [advice, setAdvice] = useState("");
@@ -128,6 +129,7 @@ function Studio() {
           Compose your <em>signature</em>
         </h1>
         <p className="mt-4 border border-gold/40 bg-champagne-gradient p-3 text-sm">Launch offer · Free engraving, complimentary essential packaging and selected glass finishes. Create from ₹700.</p>
+        <Button type="button" variant="outlineLuxe" className="mt-4" onClick={()=>setAssistantOpen(true)}><Sparkles className="size-4"/> Need help? Ask Scentify</Button>
       </header>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
@@ -146,6 +148,19 @@ function Studio() {
             <div className="mt-3 hidden lg:block">
               <CompositionBar creation={draft} />
             </div>
+            <details className="mt-3 hidden lg:block"><summary className="cursor-pointer text-xs text-muted-foreground">View fragrance story & profile</summary>            <div className="mt-6 border-t border-border pt-4">
+              <p className="eyebrow">Your evolving scent story</p>
+              <div className="mt-3 flex flex-wrap gap-2">{selectedNotes.map(n => <span key={n.id} className="border border-gold/40 px-2 py-1 text-xs">{n.name}</span>)}</div>
+              <p className="mt-3 text-sm leading-relaxed">{selectedNotes.map(n => associations[n.id]?.[1]).filter(Boolean).join(" ")}</p>
+              <div className="mt-4 grid grid-cols-3 gap-2">{Array.from(new Set(selectedNotes.map(n=>associations[n.id]?.[0]))).filter(Boolean).map(family=>{const f=FAMILIES.find(x=>x.id===family);return f ? <figure key={f.id}><img src={f.image} alt={f.name+" inspiration"} className="h-24 w-full object-cover" /><figcaption className="mt-1 text-xs text-muted-foreground">{f.name}</figcaption></figure>:null;})}</div>
+              <div className="mt-5 space-y-2">
+                <p className="eyebrow">Illustrative scent profile</p>
+                {([{name:"Freshness",ids:["bergamot","lemon","neroli","lavender","musk"]},{name:"Sweetness",ids:["vanilla","amber","rose","neroli"]},{name:"Floral",ids:["rose","jasmine","iris","lavender","neroli"]},{name:"Warmth",ids:["amber","vanilla","oud","sandalwood","pink-pepper"]},{name:"Woody",ids:["sandalwood","oud"]}]).map(m=>{const value=Math.round(100*selectedNotes.filter(n=>m.ids.includes(n.id)).length/Math.max(selectedNotes.length,1));return <div key={m.name} className="grid grid-cols-[80px_1fr_40px] items-center gap-2 text-xs"><span>{m.name}</span><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-gold transition-all" style={{width:value+"%"}}/></div><span>{value}%</span></div>;})}
+                <p className="text-xs text-muted-foreground">Scores represent selected-note associations, not measured fragrance strength.</p>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">Visual associations are illustrative, not a substitute for smelling a sample.</p>
+            </div>
+</details>
             <div className="mt-3 hidden items-end justify-between border-t border-border pt-3 lg:flex">
               <div>
                 <p className="eyebrow">Your price</p>
@@ -170,60 +185,6 @@ function Studio() {
 
         {/* Controls */}
         <div className="space-y-12 pb-36">
-          <section className="border border-border bg-card p-5 md:p-7">
-            <p className="eyebrow">Discover by experience</p>
-            <h2 className="mt-2 text-3xl">What should your scent feel like?</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Choose a familiar moment. We will preselect matching fragrance notes from our catalogue.</p>
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {scenarios.map(m => {
-                const f = FAMILIES.find(x => x.id === m.family)!;
-                return <button type="button" key={m.family} className="overflow-hidden border border-border text-left transition hover:border-gold" onClick={() => {actions.updateDraft(f.recipe); toast.success("Fragrance notes updated");}}>
-                  <img src={f.image} alt={f.name + " fragrance inspiration"} className="h-28 w-full object-cover" />
-                  <span className="block p-3"><span className="block font-display text-xl">{m.title}</span><span className="text-xs text-muted-foreground">{m.hint}</span></span>
-                </button>;
-              })}
-            </div>
-            <div className="mt-6 border-t border-border pt-4">
-              <p className="eyebrow">Your evolving scent story</p>
-              <div className="mt-3 flex flex-wrap gap-2">{selectedNotes.map(n => <span key={n.id} className="border border-gold/40 px-2 py-1 text-xs">{n.name}</span>)}</div>
-              <p className="mt-3 text-sm leading-relaxed">{selectedNotes.map(n => associations[n.id]?.[1]).filter(Boolean).join(" ")}</p>
-              <div className="mt-4 grid grid-cols-3 gap-2">{Array.from(new Set(selectedNotes.map(n=>associations[n.id]?.[0]))).filter(Boolean).map(family=>{const f=FAMILIES.find(x=>x.id===family);return f ? <figure key={f.id}><img src={f.image} alt={f.name+" inspiration"} className="h-24 w-full object-cover" /><figcaption className="mt-1 text-xs text-muted-foreground">{f.name}</figcaption></figure>:null;})}</div>
-              <div className="mt-5 space-y-2">
-                <p className="eyebrow">Illustrative scent profile</p>
-                {([{name:"Freshness",ids:["bergamot","lemon","neroli","lavender","musk"]},{name:"Sweetness",ids:["vanilla","amber","rose","neroli"]},{name:"Floral",ids:["rose","jasmine","iris","lavender","neroli"]},{name:"Warmth",ids:["amber","vanilla","oud","sandalwood","pink-pepper"]},{name:"Woody",ids:["sandalwood","oud"]}]).map(m=>{const value=Math.round(100*selectedNotes.filter(n=>m.ids.includes(n.id)).length/Math.max(selectedNotes.length,1));return <div key={m.name} className="grid grid-cols-[80px_1fr_40px] items-center gap-2 text-xs"><span>{m.name}</span><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-gold transition-all" style={{width:value+"%"}}/></div><span>{value}%</span></div>;})}
-                <p className="text-xs text-muted-foreground">Scores represent selected-note associations, not measured fragrance strength.</p>
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">Visual associations are illustrative, not a substitute for smelling a sample.</p>
-            </div>
-          </section>
-          <section className="border border-gold/40 bg-card p-5">
-            <p className="eyebrow">Smart scent advisor · Rule-based demo</p>
-            <h2 className="mt-2 text-3xl">Describe your ideal fragrance</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Try “fresh for college”, “warm vanilla for winter”, or “office meetings”.</p>
-            <Input className="mt-4" value={request} onChange={e=>setRequest(e.target.value)} placeholder="Describe an occasion or feeling" />
-            <label className="mt-4 block text-sm">Maximum product budget (₹)<Input type="number" min={0} value={budget} onChange={e=>setBudget(Number(e.target.value))}/></label>
-            <Button variant="gold" className="mt-4" onClick={()=>{
-              const q=request.toLowerCase();
-              const family=/vanilla|sweet|cafe|café|winter|cozy|cosy/.test(q)?"gourmand":/festival|festive|celebration|gift|flower/.test(q)?"floral":/office|meeting|wood|formal/.test(q)?"woody":/amber|bold|spice/.test(q)?"oriental":/beach|summer|citrus|college/.test(q)?"citrus":"fresh";
-              const f=FAMILIES.find(x=>x.id===family)!;
-              const candidate={...draft,...f.recipe};
-              const options=SIZES.map(x=>({...candidate,size:x.id,packaging:"essential" as const})).reverse();
-              const fit=options.find(x=>priceCreation(x).total<=budget);
-              if(fit){actions.updateDraft(fit);setAdvice(f.name+" notes suit your request. "+f.mood+". Recommended "+fit.size+" ml at "+formatINR(priceCreation(fit).total)+" (delivery excluded).");}
-              else {setAdvice("Suggested family: "+f.name+". No available size fits this budget with your current bottle and cap. Try a higher budget or simpler options.");}
-            }}>Find my scent</Button>
-            {advice && <p role="status" className="mt-4 border-t border-border pt-3 text-sm">{advice}</p>}
-          </section>
-          <section className="border border-gold/40 bg-card p-5">
-            <p className="eyebrow">Smart styling · Rule-based demo</p><h2 className="mt-2 text-3xl">Style my entire bottle</h2><p className="mt-2 text-sm text-muted-foreground">Choose a coordinated design inspired by your selected notes, with complimentary styling options.</p>
-            <Button variant="gold" className="mt-3" onClick={()=>{const warm=draft.base.some(n=>["vanilla","amber","oud","sandalwood"].includes(n));const floral=draft.heart.some(n=>["rose","jasmine","iris"].includes(n));actions.updateDraft(warm?{glassFinish:"amber",cap:"gold",labelStyle:"classic",font:"Cinzel",packaging:"essential"}:floral?{glassFinish:"blush",cap:"ivory",labelStyle:"botanical",font:"Great Vibes",packaging:"essential"}:{glassFinish:"frosted",cap:"ivory",labelStyle:"minimal",font:"Montserrat",packaging:"essential"});toast.success("Coordinated complimentary styling applied");}}>Suggest bottle styling</Button>
-          </section>
-          <section className="border border-gold/40 bg-champagne-gradient p-5">
-            <p className="eyebrow">Smart gift finder · Rule-based demo</p>
-            <h2 className="mt-2 text-3xl">Find a thoughtful gift</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Pick an occasion to create a coordinated, affordable fragrance gift. Personal engraving is complimentary.</p>
-            <div className="mt-4 grid grid-cols-2 gap-3">{([{title:"Graduation",family:"citrus",name:"New Horizons"},{title:"Birthday",family:"gourmand",name:"Golden Wishes"},{title:"Festive gift",family:"floral",name:"Festive Bloom"},{title:"Thank you",family:"fresh",name:"Little Joys"}] as const).map(g=>{const f=FAMILIES.find(x=>x.id===g.family)!;return <button type="button" key={g.title} className="overflow-hidden border border-border bg-card text-left hover:border-gold" onClick={()=>{actions.updateDraft({...f.recipe,name:g.name,engraving:g.title,size:30,concentration:"edt",bottle:"monolith",glassFinish:"clear",cap:"gold",capShape:"classic",packaging:"signature",labelStyle:"classic",font:"Playfair Display"});toast.success("Gift design applied. Review your live preview and price.");}}><img src={f.image} alt={g.title+" fragrance inspiration"} className="h-24 w-full object-cover"/><span className="block p-3"><span className="block font-display text-xl">{g.title}</span><span className="text-xs text-muted-foreground">{g.name}</span></span></button>;})}</div>
-          </section>
           <Block n="01" title="Fragrance notes" hint={`Choose one or two notes for each layer of your pyramid.`}>
             <div className="space-y-8">
               {(["top", "heart", "base"] as const).map((tier) => (
@@ -398,7 +359,7 @@ function Studio() {
               <div className="mt-5 flex flex-wrap items-center gap-4">
                 <label className="text-xs">Text size <input type="range" min={7} max={12} value={draft.fontSize ?? 12} onChange={e => actions.updateDraft({fontSize: Number(e.target.value)})} /></label>
                 <label className="text-xs">Text colour <input type="color" value={draft.ink ?? "#30251d"} onChange={e => actions.updateDraft({ink:e.target.value})} /></label>
-                <button type="button" className="text-xs underline" onClick={() => {const names = selectedNotes.map(n=>n.name); const name = (names[0] ?? "Golden") + " " + (draft.base.includes("vanilla") ? "Cloud" : "Essence"); actions.updateDraft({name:name.slice(0,NAME_MAX)});}}>Suggest a name</button>
+                <button type="button" className="text-xs underline" onClick={()=>setAssistantOpen(true)}>Ask assistant for names</button>
               </div>
             </div>
           </Block>
@@ -409,6 +370,57 @@ function Studio() {
         </div>
       </div>
 
+      {/* Dedicated assistant, separate from manual controls */}
+      {!assistantOpen && <button type="button" onClick={()=>setAssistantOpen(true)} className="fixed bottom-24 right-4 z-50 flex items-center gap-2 rounded-full border border-gold/50 bg-espresso px-4 py-3 text-sm text-espresso-foreground shadow-lg" aria-label="Open Scentify smart assistant"><Sparkles className="size-4"/> Ask Scentify</button>}
+      {assistantOpen && <aside role="dialog" aria-label="Scentify smart recommendations" className="fixed bottom-24 right-3 z-50 flex max-h-[calc(100dvh-8rem)] w-[calc(100%-1.5rem)] max-w-[420px] flex-col overflow-hidden border border-gold/50 bg-background shadow-2xl sm:right-5">
+        <div className="flex items-center justify-between border-b border-border bg-champagne-gradient p-4"><div><p className="eyebrow">SCENTIFY · Your scent guide</p><h2 className="text-2xl">Smart recommendations</h2><p className="text-xs text-muted-foreground">Rule-based assistant · no live AI connection</p></div><button type="button" aria-label="Close assistant" onClick={()=>setAssistantOpen(false)} className="p-2"><X className="size-5"/></button></div>
+        <div className="space-y-6 overflow-y-auto p-4">
+          <section className="border-b border-border pb-6">
+            <p className="eyebrow">Smart scent advisor · Rule-based demo</p>
+            <h2 className="mt-2 text-3xl">Describe your ideal fragrance</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Try “fresh for college”, “warm vanilla for winter”, or “office meetings”.</p>
+            <Input className="mt-4" value={request} onChange={e=>setRequest(e.target.value)} placeholder="Describe an occasion or feeling" />
+            <label className="mt-4 block text-sm">Maximum product budget (₹)<Input type="number" min={0} value={budget} onChange={e=>setBudget(Number(e.target.value))}/></label>
+            <Button variant="gold" className="mt-4" onClick={()=>{
+              const q=request.toLowerCase();
+              const family=/vanilla|sweet|cafe|café|winter|cozy|cosy/.test(q)?"gourmand":/festival|festive|celebration|gift|flower/.test(q)?"floral":/office|meeting|wood|formal/.test(q)?"woody":/amber|bold|spice/.test(q)?"oriental":/beach|summer|citrus|college/.test(q)?"citrus":"fresh";
+              const f=FAMILIES.find(x=>x.id===family)!;
+              const candidate={...draft,...f.recipe};
+              const options=SIZES.map(x=>({...candidate,size:x.id,packaging:"essential" as const})).reverse();
+              const fit=options.find(x=>priceCreation(x).total<=budget);
+              if(fit){actions.updateDraft(fit);setAdvice(f.name+" notes suit your request. "+f.mood+". Recommended "+fit.size+" ml at "+formatINR(priceCreation(fit).total)+" (delivery excluded).");}
+              else {setAdvice("Suggested family: "+f.name+". No available size fits this budget with your current bottle and cap. Try a higher budget or simpler options.");}
+            }}>Find my scent</Button>
+            {advice && <p role="status" className="mt-4 border-t border-border pt-3 text-sm">{advice}</p>}
+          </section>          <section className="border-b border-border pb-6">
+            <p className="eyebrow">Discover by experience</p>
+            <h2 className="mt-2 text-3xl">What should your scent feel like?</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Choose a familiar moment. We will preselect matching fragrance notes from our catalogue.</p>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              {scenarios.map(m => {
+                const f = FAMILIES.find(x => x.id === m.family)!;
+                return <button type="button" key={m.family} className="overflow-hidden border border-border text-left transition hover:border-gold" onClick={() => {actions.updateDraft(f.recipe); toast.success("Fragrance notes updated"); setAssistantOpen(false);}}>
+                  <img src={f.image} alt={f.name + " fragrance inspiration"} className="h-28 w-full object-cover" />
+                  <span className="block p-3"><span className="block font-display text-xl">{m.title}</span><span className="text-xs text-muted-foreground">{m.hint}</span></span>
+                </button>;
+              })}
+            </div>
+          </section>
+
+          <section className="border-b border-border pb-6">
+            <p className="eyebrow">Smart styling · Rule-based demo</p><h2 className="mt-2 text-3xl">Style my entire bottle</h2><p className="mt-2 text-sm text-muted-foreground">Choose a coordinated design inspired by your selected notes, with complimentary styling options.</p>
+            <Button variant="gold" className="mt-3" onClick={()=>{const warm=draft.base.some(n=>["vanilla","amber","oud","sandalwood"].includes(n));const floral=draft.heart.some(n=>["rose","jasmine","iris"].includes(n));actions.updateDraft(warm?{glassFinish:"amber",cap:"gold",labelStyle:"classic",font:"Cinzel",packaging:"essential"}:floral?{glassFinish:"blush",cap:"ivory",labelStyle:"botanical",font:"Great Vibes",packaging:"essential"}:{glassFinish:"frosted",cap:"ivory",labelStyle:"minimal",font:"Montserrat",packaging:"essential"});toast.success("Coordinated complimentary styling applied");setAssistantOpen(false);}}>Suggest bottle styling</Button>
+          </section>
+          <section className="border-b border-border pb-6">
+            <p className="eyebrow">Smart gift finder · Rule-based demo</p>
+            <h2 className="mt-2 text-3xl">Find a thoughtful gift</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Pick an occasion to create a coordinated, affordable fragrance gift. Personal engraving is complimentary.</p>
+            <div className="mt-4 grid grid-cols-2 gap-3">{([{title:"Graduation",family:"citrus",name:"New Horizons"},{title:"Birthday",family:"gourmand",name:"Golden Wishes"},{title:"Festive gift",family:"floral",name:"Festive Bloom"},{title:"Thank you",family:"fresh",name:"Little Joys"}] as const).map(g=>{const f=FAMILIES.find(x=>x.id===g.family)!;return <button type="button" key={g.title} className="overflow-hidden border border-border bg-card text-left hover:border-gold" onClick={()=>{actions.updateDraft({...f.recipe,name:g.name,engraving:g.title,size:30,concentration:"edt",bottle:"monolith",glassFinish:"clear",cap:"gold",capShape:"classic",packaging:"signature",labelStyle:"classic",font:"Playfair Display"});toast.success("Gift design applied. Review your live preview and price.");setAssistantOpen(false);}}><img src={f.image} alt={g.title+" fragrance inspiration"} className="h-24 w-full object-cover"/><span className="block p-3"><span className="block font-display text-xl">{g.title}</span><span className="text-xs text-muted-foreground">{g.name}</span></span></button>;})}</div>
+          </section>
+
+          <section><h3 className="text-xl">Name your creation</h3><p className="mt-2 text-xs text-muted-foreground">Choose a name inspired by your selected ingredients.</p><div className="mt-3 flex flex-wrap gap-2">{Array.from(new Set([(selectedNotes[0]?.name??"Golden")+" Essence",(selectedNotes[0]?.name??"Golden")+" Cloud",(selectedNotes[1]?.name??"Ivory")+" Atelier","Golden Hour","Quiet Bloom"].map(n=>n.slice(0,NAME_MAX)))).map(n=><button type="button" key={n} onClick={()=>{actions.updateDraft({name:n});setAssistantOpen(false);toast.success("Name applied");}} className="border border-border px-3 py-2 text-sm hover:border-gold">{n}</button>)}</div></section>
+        </div>
+      </aside>}
       {/* Persistent live preview on every screen */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/40 bg-background/95 shadow-lg backdrop-blur-md">
         {expanded && <div className="mx-auto flex max-w-xl items-center gap-4 border-b border-border p-3"><div className="w-32 shrink-0"><PerfumeBottle creation={draft}/></div><div className="w-40"><PackagingVisual kind={draft.packaging}/><p className="text-xs">{PACKAGING.find(p=>p.id===draft.packaging)?.name}</p></div><div className="text-xs"><p>{draft.size} ml</p><p>{CAPS.find(c=>c.id===draft.cap)?.name}</p><p>{draft.font ?? FONTS[0]}</p></div></div>}
