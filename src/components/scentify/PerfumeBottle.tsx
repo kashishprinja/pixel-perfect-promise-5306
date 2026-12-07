@@ -26,8 +26,12 @@ const SHAPES = {
   },
 } as const;
 
-function Cap({ bottle, gradId }: { bottle: Creation["bottle"]; gradId: string }) {
+function Cap({ bottle, gradId, design }: { bottle: Creation["bottle"]; gradId: string; design: NonNullable<Creation["capShape"]> }) {
   const fill = `url(#${gradId})`;
+  if (design === "cylinder") return <g><rect x="80" y="43" width="60" height="65" rx="6" style={{fill}}/><ellipse cx="110" cy="44" rx="30" ry="6" style={{fill}} stroke="#ffffff" strokeOpacity=".4"/></g>;
+  if (design === "sphere") return <circle cx="110" cy="77" r="33" style={{fill}}/>;
+  if (design === "faceted") return <g><polygon points="86,40 134,40 149,66 139,108 81,108 71,66" style={{fill}}/><path d="M86 40L95 66L81 108M134 40L125 66L139 108M71 66H149" fill="none" stroke="#fff" strokeOpacity=".35"/></g>;
+  if (design === "square") return <rect x="75" y="48" width="70" height="60" rx="2" style={{fill}}/>;
   if (bottle === "orb") return <circle cx="110" cy="80" r="34" style={{ fill }} />;
   if (bottle === "facette")
     return <polygon points="86,48 134,48 146,68 146,94 134,106 86,106 74,94 74,68" style={{ fill }} />;
@@ -100,7 +104,7 @@ export function PerfumeBottle({
           height={shape.neck.h}
           style={{ fill: "var(--glass)", stroke: "var(--glass-edge)", strokeWidth: 1.5 }}
         />
-        <Cap bottle={creation.bottle} gradId={`cap-${id}`} />
+        <Cap bottle={creation.bottle} gradId={`cap-${id}`} design={creation.capShape ?? "classic"} />
 
         {/* liquid */}
         <g clipPath={`url(#body-${id})`}>
