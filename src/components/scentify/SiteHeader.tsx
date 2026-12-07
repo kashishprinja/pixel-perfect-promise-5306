@@ -13,7 +13,7 @@ const NAV = [
 ] as const;
 
 export function SiteHeader() {
-  const { cart } = useScentify();
+  const { cart, profile } = useScentify();
   const hydrated = useHydrated();
   const count = hydrated ? cart.reduce((n, l) => n + l.qty, 0) : 0;
   const [open, setOpen] = useState(false);
@@ -55,7 +55,7 @@ export function SiteHeader() {
               className="relative text-[0.72rem] uppercase tracking-[0.22em] text-muted-foreground transition-colors hover:text-foreground"
               activeProps={{ className: "text-foreground after:absolute after:-bottom-2 after:left-0 after:h-px after:w-full after:bg-gold" }}
             >
-              {n.label}
+              {n.to==="/account"?(hydrated&&profile?"My Account":"Login / Sign Up"):n.label}
             </Link>
           ))}
         </nav>
@@ -81,7 +81,7 @@ export function SiteHeader() {
               className="border-b border-border/60 py-4 font-display text-2xl text-muted-foreground"
               activeProps={{ className: "text-foreground" }}
             >
-              {n.label}
+              {n.to==="/account"?(hydrated&&profile?"My Account":"Login / Sign Up"):n.label}
             </Link>
           ))}
         </nav>
