@@ -7,6 +7,8 @@ import trioImg from "@/assets/collection-trio.jpg";
 import packagingImg from "@/assets/packaging.jpg";
 import atelierImg from "@/assets/story-atelier.jpg";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
+import discoveryImage from "../../scentify-discovery.png";
 import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
 import { SectionTitle } from "@/components/scentify/OptionCard";
 import { FAMILIES, NOTES, noteById, type FamilyId } from "@/lib/catalog";
@@ -35,15 +37,17 @@ const STEPS = [
   { n: "04", title: "Receive", text: "Hand-blended, engraved and delivered in your chosen keepsake packaging." },
 ];
 
-function DiscoveryProductPhoto(){return <img src={new URL("../../scentify-discovery.png", import.meta.url).href} alt="Scentify Discovery Set — four miniature fragrance sprays" className="aspect-[4/3] w-full object-contain" width={1200} height={900} loading="lazy"/>;}
+function DiscoveryProductPhoto(){return <img src={discoveryImage} alt="Scentify Discovery Set — four miniature fragrance sprays" className="aspect-[4/3] w-full object-contain" width={1200} height={900} loading="lazy"/>;}
 function Home() {
   const navigate = useNavigate();
   const [family,setFamily]=useState<FamilyId>("floral");
+  const [discoveryOpen,setDiscoveryOpen]=useState(false);
   const names: Record<FamilyId,string>={floral:"Ivory Bloom",citrus:"Sunlit Citrus",woody:"Silent Woods",fresh:"Ocean Mist",oriental:"Golden Hour",gourmand:"Vanilla Cloud"};
   const chosen=FAMILIES.find(f=>f.id===family)!;
   const make=(id:FamilyId)=>({...DEFAULT_CREATION,...FAMILIES.find(f=>f.id===id)!.recipe,name:names[id],size:30 as const,concentration:"edt" as const});
   const openStudio=(id:FamilyId)=>{actions.setDraft(make(id));navigate({to:"/studio"});};
   return (
+    <Dialog open={discoveryOpen} onOpenChange={setDiscoveryOpen}>
     <div>
       {/* Hero */}
       <section className="relative -mt-16 flex min-h-[82svh] items-end overflow-hidden md:-mt-20 md:items-center">
@@ -73,9 +77,7 @@ function Home() {
                   Create My Perfume <ArrowRight />
                 </Link>
               </Button>
-              <Button asChild variant="outlineLuxe" size="xl">
-                <a href="#discovery">Explore Discovery Set</a>
-              </Button>
+              <DialogTrigger asChild><Button variant="outlineLuxe" size="xl">Explore Discovery Set</Button></DialogTrigger>
             </div>
           </div>
         </div>
@@ -86,7 +88,7 @@ function Home() {
         <div className="container-luxe flex flex-wrap justify-center gap-x-10 gap-y-2 py-4 text-[0.66rem] uppercase tracking-[0.26em] text-muted-foreground">
           <span>Hand-blended to order</span>
           <span className="hidden md:inline">·</span>
-          <a href="#discovery" className="hover:underline">Discovery Set · Redeem its full value</a>
+          <button type="button" onClick={()=>setDiscoveryOpen(true)} className="uppercase tracking-[0.26em] hover:underline">Discovery Set · Redeem its full value</button>
           <span className="hidden md:inline">·</span>
           <span>Complimentary engraving & standard packaging</span>
           <span className="hidden md:inline">·</span>
@@ -99,16 +101,6 @@ function Home() {
         <div className="mt-6 flex flex-wrap gap-2">{FAMILIES.map(f=><button type="button" key={f.id} aria-pressed={family===f.id} onClick={()=>setFamily(f.id)} className={family===f.id?"border border-gold bg-champagne-gradient px-4 py-2 text-sm":"border border-border px-4 py-2 text-sm hover:border-gold"}>{f.name}</button>)}</div>
         <p className="mt-5 text-lg font-display">{chosen.tagline}</p><p className="mt-2 text-sm text-muted-foreground">{chosen.mood}</p><Button variant="gold" className="mt-6" size="xl" onClick={()=>openStudio(family)}>Make it mine <ArrowRight/></Button></div>
         <div className="relative isolate overflow-hidden border border-border bg-champagne-gradient p-6 text-center"><img src={chosen.image} alt={chosen.name+" inspiration"} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20"/><p className="eyebrow">Interactive fragrance atelier</p><div className="mx-auto w-56 animate-float sm:w-72"><PerfumeBottle creation={make(family)}/></div><h3 className="text-3xl italic">{names[family]}</h3><p className="mt-2 text-sm">{formatINR(priceCreation(make(family)).total)} · 30 ml</p></div>
-      </section>
-      <section id="discovery" className="container-luxe grid items-center gap-10 py-16 md:py-24 lg:grid-cols-2">
-        <figure className="overflow-hidden border border-border bg-card shadow-soft"><DiscoveryProductPhoto/><figcaption className="px-5 py-4 text-center"><p className="eyebrow">The discovery collection · 4 × 5 ml</p><p className="mt-2 font-display text-2xl italic">Four fragrances. One signature waiting.</p></figcaption></figure>
-        <div><p className="eyebrow">Discover before you commit</p><h2 className="mt-4 text-5xl">The <em>Discovery Set.</em></h2><p className="mt-4 text-muted-foreground">Experience four 5 ml miniature Eau de Parfum sprays: Ivory Bloom, Ocean Mist, Silent Woods and Sunlit Citrus. Find your favourite before creating your signature bottle.</p><p className="mt-5 font-display text-4xl">{formatINR(DISCOVERY_PRICE)} <span className="text-sm text-muted-foreground">· 20 ml total</span></p><div className="mt-5 border border-gold/40 bg-card p-4"><p className="font-display text-xl">Your discovery becomes your credit.</p><p className="mt-2 text-sm">Receive a coupon for the entire set price after checkout. Redeem it once on a future 30, 50 or 100 ml perfume. One coupon per order; delivery excluded.</p></div><Button asChild variant="gold" size="xl" className="mt-6"><a href="#discovery-details">Explore the Discovery Set <ArrowRight/></a></Button></div>
-      </section>
-      <section id="discovery-details" className="container-luxe scroll-mt-28 pb-16 md:pb-20">
-        <p className="eyebrow">Inside your discovery collection</p><h2 className="mt-3 text-4xl">Four distinct <em>signatures.</em></h2><p className="mt-3 max-w-xl text-sm text-muted-foreground">Four 5 ml Eau de Parfum sprays, 20 ml in total. Explore each composition before selecting your favourite.</p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{(["floral","fresh","woody","citrus"] as const).map(id=>{const f=FAMILIES.find(x=>x.id===id)!;return <article key={id} className="overflow-hidden border border-border bg-card"><img src={f.image} alt={f.name+" ingredient inspiration"} className="aspect-[4/3] w-full object-cover" loading="lazy"/><div className="p-5"><p className="eyebrow">{f.name} · 5 ml EDP</p><h3 className="mt-2 text-2xl">{names[id]}</h3><p className="mt-2 text-xs text-muted-foreground">{f.tagline}</p><details open className="mt-4 border-t border-border pt-3"><summary className="cursor-pointer text-sm">Explore the notes</summary><p className="mt-3 text-sm">{f.description}</p>{(["top","heart","base"] as const).map(t=><p key={t} className="mt-2 text-xs"><strong className="capitalize">{t}: </strong>{f.recipe[t].map(n=>noteById(n)?.name).join(" · ")}</p>)}<p className="mt-3 text-xs text-muted-foreground">Ideal for {f.mood.toLowerCase()}.</p></details><button type="button" className="mt-4 text-xs underline underline-offset-4" onClick={()=>{actions.setDraft({...make(id),concentration:"edp"});navigate({to:"/studio"});}}>Personalise this scent →</button></div></article>;})}</div>
-        <div className="mt-10 grid gap-6 border border-border bg-card p-6 md:grid-cols-2 md:p-8"><div><p className="eyebrow">Your scent trial</p><h3 className="mt-3 text-3xl">How to discover your favourite</h3><ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-muted-foreground"><li>Try one fragrance on clean skin.</li><li>Notice the opening notes, then let the fragrance settle.</li><li>Wear each sample on a different day to compare.</li><li>Choose your favourite or personalise it in the Studio.</li></ol></div><div className="border-t border-border pt-6 md:border-l md:border-t-0 md:pl-8 md:pt-0"><p className="eyebrow">What's included</p><h3 className="mt-3 text-3xl">4 × 5 ml Eau de Parfum</h3><p className="mt-3 text-sm text-muted-foreground">Four distinct scents, 20 ml in total. Receive a coupon for the full set price after checkout, redeemable once on a future 30, 50 or 100 ml perfume. Delivery excluded.</p><p className="mt-5 font-display text-4xl">{formatINR(DISCOVERY_PRICE)}</p><Button variant="gold" size="xl" className="mt-5" onClick={()=>{actions.addToCart(DISCOVERY_CREATION);toast.success("Discovery Set added to your cart");navigate({to:"/cart"});}}>Add Discovery Set to Cart <ArrowRight/></Button></div></div>
-        <p className="mt-4 text-xs text-muted-foreground">Ingredient imagery illustrates the fragrance character; the Discovery Set photograph illustrates the proposed product presentation.</p>
       </section>
       <section className="bg-champagne-gradient py-16 md:py-24"><div className="container-luxe"><SectionTitle eyebrow="The Experience Edit" title={<>What does your day <em>smell like?</em></>} center>Explore fragrances inspired by your everyday moments.</SectionTitle><div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">{([{name:"The Everyday Edit",desc:"College & everyday confidence",id:"fresh"},{name:"The Power Edit",desc:"Meetings & professional occasions",id:"woody"},{name:"The Escape Edit",desc:"Travel & summer mornings",id:"citrus"},{name:"The Comfort Edit",desc:"Café visits & quiet weekends",id:"gourmand"},{name:"The Celebration Edit",desc:"Festivities & milestones",id:"oriental"},{name:"The Gifting Edit",desc:"Thoughtful personalised gifts",id:"floral"}] as const).map(e=><button type="button" key={e.id} onClick={()=>openStudio(e.id)} className="group overflow-hidden border border-border bg-card text-left"><div className="overflow-hidden"><img src={FAMILIES.find(f=>f.id===e.id)!.image} alt={e.desc+" fragrance inspiration"} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"/></div><div className="p-4"><h3 className="text-2xl">{e.name}</h3><p className="mt-1 text-xs text-muted-foreground">{e.desc}</p><p className="mt-3 text-xs text-gold">Explore this scent →</p></div></button>)}</div></div></section>
       {/* How it works */}
@@ -235,5 +227,20 @@ function Home() {
         </div>
       </section>
     </div>
+    <DialogContent className="max-h-[90dvh] w-[95vw] max-w-5xl overflow-y-auto p-5 md:p-8">
+      <DialogTitle className="pr-8 font-display text-3xl md:text-4xl">The Discovery Set</DialogTitle>
+      <DialogDescription>Explore four miniature fragrances before choosing your signature scent.</DialogDescription>
+      <section className="grid items-center gap-6 pt-2 md:grid-cols-2">
+        <figure className="overflow-hidden border border-border bg-card shadow-soft"><DiscoveryProductPhoto/><figcaption className="px-5 py-4 text-center"><p className="eyebrow">The discovery collection · 4 × 5 ml</p><p className="mt-2 font-display text-2xl italic">Four fragrances. One signature waiting.</p></figcaption></figure>
+        <div><p className="eyebrow">Discover before you commit</p><p className="mt-4 font-display text-3xl italic">Four fragrances. One signature.</p><p className="mt-4 text-muted-foreground">Experience four 5 ml miniature Eau de Parfum sprays: Ivory Bloom, Ocean Mist, Silent Woods and Sunlit Citrus. Find your favourite before creating your signature bottle.</p><p className="mt-5 font-display text-4xl">{formatINR(DISCOVERY_PRICE)} <span className="text-sm text-muted-foreground">· 20 ml total</span></p><div className="mt-5 border border-gold/40 bg-card p-4"><p className="font-display text-xl">Your discovery becomes your credit.</p><p className="mt-2 text-sm">Receive a coupon for the entire set price after checkout. Redeem it once on a future 30, 50 or 100 ml perfume. One coupon per order; delivery excluded.</p></div></div>
+      </section>
+      <section className="mt-8 pb-4">
+        <p className="eyebrow">Inside your discovery collection</p><h2 className="mt-3 text-4xl">Four distinct <em>signatures.</em></h2><p className="mt-3 max-w-xl text-sm text-muted-foreground">Four 5 ml Eau de Parfum sprays, 20 ml in total. Explore each composition before selecting your favourite.</p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{(["floral","fresh","woody","citrus"] as const).map(id=>{const f=FAMILIES.find(x=>x.id===id)!;return <article key={id} className="overflow-hidden border border-border bg-card"><img src={f.image} alt={f.name+" ingredient inspiration"} className="aspect-[4/3] w-full object-cover" loading="lazy"/><div className="p-5"><p className="eyebrow">{f.name} · 5 ml EDP</p><h3 className="mt-2 text-2xl">{names[id]}</h3><p className="mt-2 text-xs text-muted-foreground">{f.tagline}</p><details open className="mt-4 border-t border-border pt-3"><summary className="cursor-pointer text-sm">Explore the notes</summary><p className="mt-3 text-sm">{f.description}</p>{(["top","heart","base"] as const).map(t=><p key={t} className="mt-2 text-xs"><strong className="capitalize">{t}: </strong>{f.recipe[t].map(n=>noteById(n)?.name).join(" · ")}</p>)}<p className="mt-3 text-xs text-muted-foreground">Ideal for {f.mood.toLowerCase()}.</p></details><button type="button" className="mt-4 text-xs underline underline-offset-4" onClick={()=>{setDiscoveryOpen(false);actions.setDraft({...make(id),concentration:"edp"});navigate({to:"/studio"});}}>Personalise this scent →</button></div></article>;})}</div>
+        <div className="mt-10 grid gap-6 border border-border bg-card p-6 md:grid-cols-2 md:p-8"><div><p className="eyebrow">Your scent trial</p><h3 className="mt-3 text-3xl">How to discover your favourite</h3><ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-muted-foreground"><li>Try one fragrance on clean skin.</li><li>Notice the opening notes, then let the fragrance settle.</li><li>Wear each sample on a different day to compare.</li><li>Choose your favourite or personalise it in the Studio.</li></ol></div><div className="border-t border-border pt-6 md:border-l md:border-t-0 md:pl-8 md:pt-0"><p className="eyebrow">What's included</p><h3 className="mt-3 text-3xl">4 × 5 ml Eau de Parfum</h3><p className="mt-3 text-sm text-muted-foreground">Four distinct scents, 20 ml in total. Receive a coupon for the full set price after checkout, redeemable once on a future 30, 50 or 100 ml perfume. Delivery excluded.</p><p className="mt-5 font-display text-4xl">{formatINR(DISCOVERY_PRICE)}</p><Button variant="gold" size="xl" className="mt-5" onClick={()=>{setDiscoveryOpen(false);actions.addToCart(DISCOVERY_CREATION);toast.success("Discovery Set added to your cart");navigate({to:"/cart"});}}>Add Discovery Set to Cart <ArrowRight/></Button></div></div>
+        <p className="mt-4 text-xs text-muted-foreground">Ingredient imagery illustrates the fragrance character; the Discovery Set photograph illustrates the proposed product presentation.</p>
+      </section>
+    </DialogContent>
+    </Dialog>
   );
 }
