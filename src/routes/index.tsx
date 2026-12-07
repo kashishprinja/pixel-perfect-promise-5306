@@ -43,6 +43,7 @@ function Home() {
   const [family,setFamily]=useState<FamilyId>("floral");
   const [discoveryOpen,setDiscoveryOpen]=useState(false);
   const [giftsOpen,setGiftsOpen]=useState(false);
+  const [selectedGift,setSelectedGift]=useState<string|null>(null);
   useEffect(() => {
     // Warm the product image cache after the initial page load, before opening the dialog.
     const warm = () => { const image = new Image(); image.fetchPriority = "low"; image.src = discoveryImage; };
@@ -260,18 +261,20 @@ function Home() {
       </section>
     </DialogContent>
     </Dialog>
-    <Dialog open={giftsOpen} onOpenChange={setGiftsOpen}>
+    <Dialog open={giftsOpen} onOpenChange={open=>{setGiftsOpen(open);setSelectedGift(null);}}>
       <DialogContent className="max-h-[90dvh] w-[95vw] max-w-5xl overflow-y-auto p-5 md:p-8">
-        <DialogTitle className="pr-8 font-display text-4xl">The Gift Atelier</DialogTitle>
-        <DialogDescription>Thoughtful personalised fragrances for every milestone. Each set includes one perfume, selected gift packaging and complimentary engraving.</DialogDescription>
-        <img src={packagingImg} alt="Scentify linen gift box and wooden keepsake case" className="max-h-52 w-full object-cover" loading="eager"/>
+        <DialogTitle className="pr-8 font-display text-4xl">{selectedGift??"The Gift Atelier"}</DialogTitle>
+        <DialogDescription>{selectedGift?"Explore the fragrance, ingredients and gift packaging before choosing to purchase.":"Choose a gift to explore its fragrance and personalisation options."}</DialogDescription>
+        {selectedGift===null?<><img src={packagingImg} alt="Scentify linen gift box and wooden keepsake case" className="max-h-52 w-full object-cover" loading="eager"/>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {giftSets.map(g=><article key={g.title} className="overflow-hidden border border-border bg-card">
-            <div className="relative isolate flex h-48 items-center justify-center overflow-hidden bg-champagne-gradient">
-              <img src={FAMILIES.find(f=>f.id===g.family)!.image} alt={g.occasion+" fragrance inspiration"} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-25" loading="lazy"/>
-              <div className="w-28"><PerfumeBottle creation={g.creation}/></div>
-            </div>
-            <div className="p-4"><p className="eyebrow">{g.occasion}</p><h3 className="mt-2 text-2xl">{g.title}</h3><p className="mt-2 text-sm text-muted-foreground">{g.description}</p>
+          {giftSets.map(g=><button type="button" key={g.title} onClick={()=>setSelectedGift(g.title)} className="overflow-hidden border border-border bg-card text-left transition-colors hover:border-gold focus-visible:outline-2 focus-visible:outline-gold">
+            <div className="relative isolate flex h-48 items-center justify-center overflow-hidden bg-champagne-gradient"><img src={FAMILIES.find(f=>f.id===g.family)!.image} alt={g.occasion+" fragrance inspiration"} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-25" loading="lazy"/><div className="w-28"><PerfumeBottle creation={g.creation}/></div></div>
+            <div className="p-4"><p className="eyebrow">{g.occasion}</p><h3 className="mt-2 text-2xl">{g.title}</h3><p className="mt-2 text-sm">{formatINR(priceCreation(g.creation).total)}</p><span className="mt-4 block text-sm font-medium underline underline-offset-4">View gift details →</span></div>
+          </button>)}
+        </div></>:<><button type="button" className="justify-self-start text-sm underline underline-offset-4" onClick={()=>setSelectedGift(null)}>← Back to all gift sets</button>
+        {giftSets.filter(g=>g.title===selectedGift).map(g=><article key={g.title} className="grid gap-6 md:grid-cols-2">
+          <div className="space-y-4"><div className="relative isolate flex min-h-72 items-center justify-center overflow-hidden bg-champagne-gradient"><img src={FAMILIES.find(f=>f.id===g.family)!.image} alt={g.occasion+" inspiration"} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-25"/><div className="w-44"><PerfumeBottle creation={g.creation}/></div></div><img src={packagingImg} alt="Gift packaging options" className="max-h-48 w-full object-cover"/></div>
+          <div><p className="eyebrow">{g.occasion}</p><h3 className="mt-2 text-3xl">{g.title}</h3><p className="mt-2 text-sm text-muted-foreground">{g.description}</p>
               <div className="mt-4 border-y border-border py-3">
                 <p className="eyebrow">Fragrance notes · {FAMILIES.find(f=>f.id===g.family)?.name}</p>
                 <dl className="mt-3 space-y-2 text-xs">
@@ -279,10 +282,9 @@ function Home() {
                 </dl>
                 <details className="mt-3 text-xs"><summary className="cursor-pointer text-foreground underline underline-offset-4">Explore ingredient details</summary><p className="mt-2 text-muted-foreground">{FAMILIES.find(f=>f.id===g.family)?.description}</p>{[...new Set([...g.creation.top,...g.creation.heart,...g.creation.base])].map(id=>{const note=noteById(id);return note?<p key={id} className="mt-2 text-muted-foreground"><strong className="text-foreground">{note.name}:</strong> {note.description}</p>:null;})}</details>
               </div><p className="mt-3 text-xs">{g.creation.size} ml EDP · {g.creation.packaging==="heirloom"?"Walnut case":"Signature box"}</p><p className="mt-3 font-display text-2xl">{formatINR(priceCreation(g.creation).total)}</p>
-            <div className="mt-4 flex flex-col gap-2"><Button variant="gold" onClick={()=>{setGiftsOpen(false);actions.setDraft({...g.creation});navigate({to:"/studio"});}}>Personalise gift <ArrowRight/></Button><Button variant="outlineLuxe" onClick={()=>{actions.addToCart({...g.creation});toast.success(g.title+" added to your cart");setGiftsOpen(false);navigate({to:"/cart"});}}>Add gift to cart</Button></div></div>
-          </article>)}
-        </div>
-        <p className="text-xs text-muted-foreground">Prices are calculated from the selected fragrance, bottle and packaging. Delivery is calculated at checkout.</p>
+            <div className="mt-4 flex flex-col gap-2"><Button variant="gold" onClick={()=>{setSelectedGift(null);setGiftsOpen(false);actions.setDraft({...g.creation});navigate({to:"/studio"});}}>Personalise gift <ArrowRight/></Button><Button variant="outlineLuxe" onClick={()=>{actions.addToCart({...g.creation});toast.success(g.title+" added to your cart");setSelectedGift(null);setGiftsOpen(false);navigate({to:"/cart"});}}>Add gift to cart</Button></div>
+          </div></article>)}</>}
+        <p className="text-xs text-muted-foreground">Prices reflect the selected fragrance, bottle and packaging. Delivery is calculated at checkout.</p>
       </DialogContent>
     </Dialog>
     </>
