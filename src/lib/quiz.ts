@@ -18,11 +18,11 @@ export const QUIZ: QuizQuestion[] = [
     eyebrow: "Personality",
     title: "Which word describes you best?",
     options: [
-      { value: "romantic", label: "Romantic", hint: "Tender, dreamy, sentimental" },
+      { value: "romantic", label: "Creative", hint: "Imaginative, expressive, thoughtful" },
       { value: "sophisticated", label: "Sophisticated", hint: "Polished, composed, refined" },
       { value: "adventurous", label: "Adventurous", hint: "Curious, bold, spontaneous" },
       { value: "free-spirited", label: "Free-spirited", hint: "Easy, natural, light" },
-      { value: "mysterious", label: "Mysterious", hint: "Intense, private, magnetic" },
+      { value: "mysterious", label: "Independent", hint: "Focused, original, self-assured" },
       { value: "playful", label: "Playful", hint: "Warm, joyful, a little sweet" },
     ],
   },
@@ -33,7 +33,7 @@ export const QUIZ: QuizQuestion[] = [
     options: [
       { value: "calm", label: "Calm", hint: "Grounded and serene" },
       { value: "confident", label: "Confident", hint: "Poised and powerful" },
-      { value: "sensual", label: "Sensual", hint: "Close, warm, alluring" },
+      { value: "sensual", label: "Comfortable", hint: "Relaxed, warm, at ease" },
       { value: "energised", label: "Energised", hint: "Bright and awake" },
     ],
   },
@@ -44,7 +44,7 @@ export const QUIZ: QuizQuestion[] = [
     options: [
       { value: "everyday", label: "Everyday", hint: "Your daily signature" },
       { value: "office", label: "Office", hint: "Polished, never loud" },
-      { value: "evening", label: "Evening", hint: "Dinners and late nights" },
+      { value: "evening", label: "Social gatherings", hint: "Family dinners and community events" },
       { value: "celebration", label: "Special celebrations", hint: "Weddings, milestones" },
       { value: "travel", label: "Travel", hint: "Holidays and new places" },
     ],
@@ -67,7 +67,7 @@ export const QUIZ: QuizQuestion[] = [
     eyebrow: "Intensity",
     title: "How present should your scent be?",
     options: [
-      { value: "soft", label: "A whisper", hint: "Discovered only up close" },
+      { value: "soft", label: "Subtle", hint: "Light and understated" },
       { value: "balanced", label: "Balanced", hint: "Noticed, never overpowering" },
       { value: "bold", label: "Bold", hint: "Leaves a trail behind you" },
     ],
@@ -79,7 +79,7 @@ export const QUIZ: QuizQuestion[] = [
     options: [
       { value: "short", label: "4–6 hours", hint: "Light and refreshable" },
       { value: "medium", label: "6–8 hours", hint: "Morning to evening" },
-      { value: "long", label: "All day & night", hint: "10 hours and beyond" },
+      { value: "long", label: "Long-lasting", hint: "10 hours and beyond" },
     ],
   },
 ];
