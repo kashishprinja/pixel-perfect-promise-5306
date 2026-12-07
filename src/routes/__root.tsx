@@ -4,12 +4,14 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { trackInsight } from "@/lib/analytics";
 import appCss from "../styles.css?url";
 import { SiteHeader } from "@/components/scentify/SiteHeader";
 import { SiteFooter } from "@/components/scentify/SiteFooter";
@@ -126,6 +128,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname=useRouterState({select:s=>s.location.pathname});
+  useEffect(()=>{if(pathname!=="/insights")trackInsight("page",pathname);},[pathname]);
 
   return (
     <QueryClientProvider client={queryClient}>
