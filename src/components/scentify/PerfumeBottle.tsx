@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { CONCENTRATIONS, noteById } from "@/lib/catalog";
-import type { Creation } from "@/lib/creation";
+import { textIssue, type Creation } from "@/lib/creation";
 import { cn } from "@/lib/utils";
 
 const SCALE: Record<number, number> = { 30: 0.8, 50: 0.9, 100: 1 };
@@ -51,7 +51,7 @@ export function PerfumeBottle({
     `var(${noteById(ids[0] ?? "")?.colorVar ?? fallback})`;
   const color2 = (ids: string[], fallback: string) =>
     `var(${noteById(ids[1] ?? ids[0] ?? "")?.colorVar ?? fallback})`;
-  const name = creation.name.trim() || "Your Signature";
+  const name = textIssue(creation.name) ? "Your Signature" : creation.name.trim() || "Your Signature";
   const nameSize = name.length > 14 ? 8.5 : name.length > 10 ? 10 : 12;
   const capA = `var(--cap-${creation.cap}-a)`;
   const capB = `var(--cap-${creation.cap}-b)`;
@@ -125,7 +125,7 @@ export function PerfumeBottle({
             <text x="110" y={l.y + 15} textAnchor="middle" style={{ fill: "var(--gold)", fontFamily: "var(--font-sans)", fontSize: 5.5, letterSpacing: 2.2 }}>
               SCENTIFY
             </text>
-            <text x="110" y={l.y + l.h / 2 + 4} textAnchor="middle" style={{ fill: "var(--foreground)", fontFamily: "var(--font-display)", fontSize: nameSize, fontStyle: "italic" }}>
+            <text x="110" y={l.y + l.h / 2 + 4} textAnchor="middle" style={{ fontFamily: creation.font ?? "Cormorant Garamond", fontSize: Math.min(nameSize, creation.fontSize ?? 12), fill: creation.ink ?? "var(--foreground)" }}>
               {name}
             </text>
             <text x="110" y={l.y + l.h - 10} textAnchor="middle" style={{ fill: "var(--muted-foreground)", fontFamily: "var(--font-sans)", fontSize: 4.6, letterSpacing: 1.4 }}>
@@ -134,8 +134,8 @@ export function PerfumeBottle({
           </g>
         )}
 
-        {creation.engraving.trim() && (
-          <text x="110" y={creation.bottle === "orb" ? 280 : 295} textAnchor="middle" style={{ fill: "var(--gold)", fontFamily: "var(--font-display)", fontSize: 8, fontStyle: "italic", letterSpacing: 0.6 }}>
+        {creation.engraving.trim() && !textIssue(creation.engraving) && (
+          <text x="110" y={creation.bottle === "orb" ? 280 : 295} textAnchor="middle" style={{ fill: "var(--gold)", fontFamily: creation.font ?? "Cormorant Garamond", fontSize: 8, letterSpacing: 0.6 }}>
             {creation.engraving.trim()}
           </text>
         )}
