@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Insights } from "@/components/scentify/Insights";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
@@ -49,8 +48,6 @@ function Account() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [authMode,setAuthMode]=useState<"login"|"signup">("signup");
-  const [showInsights,setShowInsights]=useState(false);
-  useEffect(()=>{if(window.location.hash==="#business-insights")setShowInsights(true);},[]);
   const [wardrobe,setWardrobe]=useState<Record<string,string>>({});
   const [wardrobeFilter,setWardrobeFilter]=useState("All");
   useEffect(()=>{try{const saved=localStorage.getItem("scentify-wardrobe-v1");if(saved)setWardrobe(JSON.parse(saved));}catch{}},[]);
@@ -61,7 +58,7 @@ function Account() {
 
   return (
     <div className="container-luxe pt-12 md:pt-16">
-      <div className="flex flex-wrap items-center justify-between gap-3"><p className="eyebrow">Account</p><a href="#business-insights" className="border border-border px-4 py-2 text-xs uppercase tracking-widest hover:border-gold" onClick={()=>setShowInsights(true)}>Business insights ↗</a></div>
+      <p className="eyebrow">Account</p>
       <h1 className="mt-4 text-5xl md:text-6xl">
         {profile ? (
           <>
@@ -142,7 +139,6 @@ function Account() {
         )}
       </section>
 
-      <section id="business-insights" className="mt-12 scroll-mt-24 border-t border-border pt-6"><Button type="button" variant="outlineLuxe" onClick={()=>setShowInsights(v=>!v)}>{showInsights?"Hide business insights":"Open business insights"}</Button>{showInsights&&<Insights/>}</section>
       <ScentJournal />
       {/* Library */}
       <section className="mt-16 border-t border-border pt-10">
