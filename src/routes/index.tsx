@@ -9,7 +9,7 @@ import atelierImg from "@/assets/story-atelier.jpg";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import discoveryImage from "../../scentify-discovery.png";
-import { BottlePhoto } from "@/components/scentify/PerfumeBottle";
+import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
 import { SectionTitle } from "@/components/scentify/OptionCard";
 import { FAMILIES, NOTES, noteById, type FamilyId } from "@/lib/catalog";
 import { FEATURED } from "@/lib/collections";
@@ -97,10 +97,10 @@ function Home() {
       </div>
 
       <section className="container-luxe grid items-center gap-10 py-16 md:py-24 lg:grid-cols-2">
-        <div><p className="eyebrow">The art of personalisation</p><h2 className="mt-4 text-5xl md:text-6xl">One bottle. <em>Endless possibilities.</em></h2><p className="mt-4 max-w-md text-muted-foreground">Choose a fragrance family and explore the signature scent, then customise the bottle in the Studio.</p>
+        <div><p className="eyebrow">The art of personalisation</p><h2 className="mt-4 text-5xl md:text-6xl">One bottle. <em>Endless possibilities.</em></h2><p className="mt-4 max-w-md text-muted-foreground">Choose a fragrance family and watch your signature bottle change with the selected notes.</p>
         <div className="mt-6 flex flex-wrap gap-2">{FAMILIES.map(f=><button type="button" key={f.id} aria-pressed={family===f.id} onClick={()=>setFamily(f.id)} className={family===f.id?"border border-gold bg-champagne-gradient px-4 py-2 text-sm":"border border-border px-4 py-2 text-sm hover:border-gold"}>{f.name}</button>)}</div>
         <p className="mt-5 text-lg font-display">{chosen.tagline}</p><p className="mt-2 text-sm text-muted-foreground">{chosen.mood}</p><Button variant="gold" className="mt-6" size="xl" onClick={()=>openStudio(family)}>Make it mine <ArrowRight/></Button></div>
-        <div className="relative isolate overflow-hidden border border-border bg-champagne-gradient p-6 text-center"><img src={chosen.image} alt={chosen.name+" inspiration"} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20"/><p className="eyebrow">Interactive fragrance atelier</p><div className="mx-auto w-56 animate-float sm:w-72"><BottlePhoto bottle={make(family).bottle}/></div><h3 className="text-3xl italic">{names[family]}</h3><p className="mt-2 text-sm">{formatINR(priceCreation(make(family)).total)} · 30 ml</p></div>
+        <div className="relative isolate overflow-hidden border border-border bg-champagne-gradient p-6 text-center"><img src={chosen.image} alt={chosen.name+" inspiration"} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20"/><p className="eyebrow">Interactive fragrance atelier</p><div className="mx-auto w-56 animate-float sm:w-72"><PerfumeBottle creation={make(family)}/></div><h3 className="text-3xl italic">{names[family]}</h3><p className="mt-2 text-sm">{formatINR(priceCreation(make(family)).total)} · 30 ml</p></div>
       </section>
       <section className="bg-champagne-gradient py-16 md:py-24"><div className="container-luxe"><SectionTitle eyebrow="The Experience Edit" title={<>What does your day <em>smell like?</em></>} center>Explore fragrances inspired by your everyday moments.</SectionTitle><div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">{([{name:"The Everyday Edit",desc:"College & everyday confidence",id:"fresh"},{name:"The Power Edit",desc:"Meetings & professional occasions",id:"woody"},{name:"The Escape Edit",desc:"Travel & summer mornings",id:"citrus"},{name:"The Comfort Edit",desc:"Café visits & quiet weekends",id:"gourmand"},{name:"The Celebration Edit",desc:"Festivities & milestones",id:"oriental"},{name:"The Gifting Edit",desc:"Thoughtful personalised gifts",id:"floral"}] as const).map(e=><button type="button" key={e.id} onClick={()=>openStudio(e.id)} className="group overflow-hidden border border-border bg-card text-left"><div className="overflow-hidden"><img src={FAMILIES.find(f=>f.id===e.id)!.image} alt={e.desc+" fragrance inspiration"} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"/></div><div className="p-4"><h3 className="text-2xl">{e.name}</h3><p className="mt-1 text-xs text-muted-foreground">{e.desc}</p><p className="mt-3 text-xs text-gold">Explore this scent →</p></div></button>)}</div></div></section>
       {/* How it works */}
@@ -137,7 +137,7 @@ function Home() {
               {FEATURED.map((f) => (
                 <div key={f.id} className="flex items-center gap-5 py-6">
                   <div className="w-20 shrink-0">
-                    <img src={"/bottle-"+(({tall:"column",oval:"petal"} as Record<string,string>)[f.creation.bottle]??f.creation.bottle)+".png"} alt={f.title+" bottle design reference"} className="aspect-square w-full object-cover" loading="lazy" />
+                    <PerfumeBottle creation={f.creation}/>
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
