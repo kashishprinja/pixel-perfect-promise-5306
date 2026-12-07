@@ -55,12 +55,13 @@ function Confirmation() {
           Thank you, <em>{order.address.fullName.split(" ")[0]}</em>
         </h1>
         <p className="mt-5 text-muted-foreground">
-          Your perfume is now being hand-blended in our atelier. A confirmation has been sent to{" "}
-          <span className="text-foreground">{order.address.email}</span>. Expected delivery by{" "}
+          Your demonstration order has been saved on this device. No payment, email or shipment has occurred. Sample contact:{" "}
+          <span className="text-foreground">{order.address.email}</span>. Illustrative delivery date:{" "}
           <span className="text-foreground">{format(eta, "EEEE, d MMMM")}</span>.
         </p>
       </div>
 
+      <div className="mx-auto mt-8 max-w-2xl border border-gold/40 bg-card p-5"><p className="eyebrow">Order journey · Simulation</p><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{["Confirmed","Blending","Packaging","Delivery"].map((step,i)=><div key={step} className={i===0?"border border-gold p-3 text-sm":"border border-border p-3 text-sm text-muted-foreground"}>{i+1}. {step}<p className="text-xs">{i===0?"Complete":"Pending"}</p></div>)}</div></div>
       {hero && (
         <div className="mx-auto mt-14 w-56 animate-float md:w-72">
           <PerfumeBottle creation={hero} />
@@ -110,7 +111,7 @@ function Confirmation() {
               <dd>{order.delivery ? formatINR(order.delivery) : "Complimentary"}</dd>
             </div>
             <div className="flex justify-between border-t border-border pt-3">
-              <dt className="eyebrow">Paid</dt>
+              <dt className="eyebrow">Demo total</dt>
               <dd className="font-display text-2xl">{formatINR(order.total)}</dd>
             </div>
             <p className="text-xs text-muted-foreground">Card ending {order.cardLast4} (simulated)</p>
