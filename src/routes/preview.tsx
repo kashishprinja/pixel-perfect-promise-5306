@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Minus, Plus, ShoppingBag } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, Minus, Plus, ShoppingBag, Download, Share2, Bookmark } from "lucide-react";
+import { useState, useRef } from "react";
 import { toast } from "sonner";
 import packagingImg from "@/assets/packaging.jpg";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { JourneySteps } from "@/components/scentify/JourneySteps";
 import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
 import { CompositionBar } from "@/components/scentify/CompositionBar";
 import { CreationSummary } from "@/components/scentify/CreationSummary";
-import { CONCENTRATIONS, PACKAGING } from "@/lib/catalog";
+import { CONCENTRATIONS, PACKAGING, noteById } from "@/lib/catalog";
 import { formatINR, priceCreation, validateCreation } from "@/lib/creation";
 import { actions, useHydrated, useScentify } from "@/lib/store";
 
@@ -31,6 +31,7 @@ function Preview() {
   const hydrated = useHydrated();
   const navigate = useNavigate();
   const [qty, setQty] = useState(1);
+  const bottleRef = useRef<HTMLDivElement>(null);
   const price = priceCreation(draft);
   const errors = validateCreation(draft);
   const conc = CONCENTRATIONS.find((c) => c.id === draft.concentration);
@@ -54,6 +55,26 @@ function Preview() {
     );
   }
 
+  const downloadPassport = () => {
+    const canvas = document.createElement("canvas");canvas.width=1000;canvas.height=1250;
+    const ctx=canvas.getContext("2d");if(!ctx)return;
+    const render=(img?:HTMLImageElement)=>{
+      ctx.fillStyle="#f5eddf";ctx.fillRect(0,0,1000,1250);ctx.strokeStyle="#b49a66";ctx.lineWidth=2;ctx.strokeRect(34,34,932,1182);
+      ctx.textAlign="center";ctx.fillStyle="#8c7041";ctx.font="24px Georgia";ctx.fillText("S C E N T I F Y",500,100);ctx.font="18px Arial";ctx.fillText("YOUR PERSONAL FRAGRANCE PASSPORT",500,145);
+      ctx.fillStyle="#3b2c22";ctx.font="54px Georgia";ctx.fillText(draft.name,500,215,850);ctx.font="22px Arial";ctx.fillText((conc?.label??"")+" · "+draft.size+" ml",500,255);
+      if(img)ctx.drawImage(img,350,270,300,435);
+      let y=750;for(const tier of ["top","heart","base"] as const){ctx.fillStyle="#8c7041";ctx.font="19px Arial";ctx.fillText(tier.toUpperCase()+" NOTES",500,y);ctx.fillStyle="#3b2c22";ctx.font="27px Georgia";ctx.fillText(draft[tier].map(n=>noteById(n)?.name??n).join(" · "),500,y+38,850);y+=92;}
+      ctx.font="20px Arial";ctx.fillText("Packaging: "+(pack?.name??""),500,1065,850);ctx.fillText("Your scent. Your story.",500,1150);
+      const link=document.createElement("a");link.download="Scentify-Fragrance-Passport.png";link.href=canvas.toDataURL("image/png");link.click();
+    };
+    const original=bottleRef.current?.querySelector("svg");if(!original){render();return;}
+    const clone=original.cloneNode(true) as SVGSVGElement;
+    const sourceNodes=[original,...Array.from(original.querySelectorAll("*"))];const targetNodes=[clone,...Array.from(clone.querySelectorAll("*"))];
+    sourceNodes.forEach((node,i)=>{const computed=getComputedStyle(node);const target=targetNodes[i] as SVGElement;for(const prop of ["fill","fill-opacity","stroke","stroke-width","stop-color","stop-opacity","opacity","font-family","font-size","letter-spacing","transform","transform-origin"]){let val=computed.getPropertyValue(prop);if(val.includes("url(")){const hash=val.match(/#([^)"']+)/);if(hash)val="url(#"+hash[1]+")";}if(val)target.style.setProperty(prop,val);}});
+    clone.setAttribute("xmlns","http://www.w3.org/2000/svg");clone.setAttribute("width","300");clone.setAttribute("height","435");
+    const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:"image/svg+xml;charset=utf-8"}));const img=new Image();img.onload=()=>{URL.revokeObjectURL(url);try{render(img);}catch{render();}};img.onerror=()=>{URL.revokeObjectURL(url);render();};img.src=url;
+  };
+  const shareCreation=async()=>{const message=draft.name+" · "+(conc?.label??"")+" · "+draft.size+" ml | "+[...draft.top,...draft.heart,...draft.base].map(n=>noteById(n)?.name??n).join(", ");try{if(navigator.share){await navigator.share({title:"My Scentify creation",text:message});}else if(navigator.clipboard){await navigator.clipboard.writeText(message);toast.success("Fragrance details copied");}else{toast.info(message);}}catch{toast.info("Sharing was cancelled or unavailable");}};
   const rows = [
     { label: `Essence · ${conc?.label} · ${draft.size} ml`, value: price.essence },
     { label: "Bottle design", value: price.bottle },
@@ -68,7 +89,7 @@ function Preview() {
 
       <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-20">
         <div className="bg-champagne-gradient relative flex items-center justify-center border border-border px-6 py-14">
-          <div className="w-64 animate-float md:w-96">
+          <div ref={bottleRef} className="w-64 animate-float md:w-96">
             <PerfumeBottle creation={draft} />
           </div>
           <span className="absolute left-6 top-6 eyebrow">Live preview</span>
@@ -136,6 +157,7 @@ function Preview() {
             </Link>
           </Button>
 
+          <div className="mt-8 border border-gold/40 bg-champagne-gradient p-5"><p className="eyebrow">A little keepsake</p><h2 className="mt-2 text-2xl">Your fragrance passport</h2><p className="mt-2 text-sm text-muted-foreground">Keep your personalised bottle and fragrance formula as a digital souvenir.</p><div className="mt-4 flex flex-wrap gap-2"><Button variant="outlineLuxe" onClick={downloadPassport}><Download className="size-4"/> Download passport</Button><Button variant="outlineLuxe" onClick={()=>void shareCreation()}><Share2 className="size-4"/> Share fragrance</Button><Button variant="outlineLuxe" onClick={()=>{actions.saveToLibrary(draft);toast.success("Saved to your collection");}}><Bookmark className="size-4"/> Save</Button></div></div>
           <div className="mt-10 flex items-center gap-5 border-t border-border pt-8">
             <img src={packagingImg} alt="Scentify packaging options" width={1200} height={1200} loading="lazy" className="size-20 object-cover" />
             <p className="text-sm text-muted-foreground">
