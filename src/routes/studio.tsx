@@ -91,6 +91,9 @@ function Studio() {
   const { draft } = useScentify();
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
+  const [stage,setStage]=useState(0);
+  const stageNames=["Fragrance notes","Concentration","Bottle size","Bottle design","Packaging","Name & engraving"];
+  const moveStage=(next:number)=>{setStage(Math.max(0,Math.min(5,next)));requestAnimationFrame(()=>document.getElementById("studio-stage")?.scrollIntoView({block:"start",behavior:"smooth"}));};
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [request, setRequest] = useState("");
   const [budget, setBudget] = useState(3000);
@@ -114,7 +117,7 @@ function Studio() {
     const errors = validateCreation(draft);
     if (errors.length) {
       toast.error(errors[0]);
-      if (!draft.name.trim()) document.getElementById("perfume-name")?.focus();
+      if(!draft.top.length||!draft.heart.length||!draft.base.length) moveStage(0);else moveStage(5);
       return;
     }
     navigate({ to: "/preview" });
@@ -184,8 +187,9 @@ function Studio() {
         </aside>
 
         {/* Controls */}
-        <div className="space-y-12 pb-36">
-          <Block n="01" title="Fragrance notes" hint={`Choose one or two notes for each layer of your pyramid.`}>
+        <div id="studio-stage" className="scroll-mt-28 space-y-6 pb-36">
+          <nav aria-label="Perfume creation steps" className="border border-border bg-card p-4"><div className="flex justify-between text-xs"><span className="eyebrow">Step {stage+1} of 6</span><span>{Math.round((stage+1)/6*100)}%</span></div><div className="mt-3 h-1 bg-muted"><div className="h-full bg-gold transition-all" style={{width:(stage+1)/6*100+"%"}}/></div><div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">{stageNames.map((name,i)=><button type="button" key={name} aria-current={stage===i?"step":undefined} onClick={()=>moveStage(i)} className={stage===i?"border border-gold bg-champagne-gradient p-2 text-left text-xs":"border border-border p-2 text-left text-xs text-muted-foreground hover:border-gold"}>{i+1}. {name}</button>)}</div></nav>
+          {stage===0 && <Block n="01" title="Fragrance notes" hint={`Choose one or two notes for each layer of your pyramid.`}>
             <div className="space-y-8">
               {(["top", "heart", "base"] as const).map((tier) => (
                 <div key={tier}>
@@ -222,9 +226,9 @@ function Studio() {
                 </div>
               ))}
             </div>
-          </Block>
+          </Block>}
 
-          <Block n="02" title="Concentration" hint="Choose your fragrance oil concentration. The live bottle uses a lighter or deeper colour to illustrate the selected strength.">
+          {stage===1 && <Block n="02" title="Concentration" hint="Choose your fragrance oil concentration. The live bottle uses a lighter or deeper colour to illustrate the selected strength.">
             <div className="grid gap-3 sm:grid-cols-3">
               {CONCENTRATIONS.map((c) => (
                 <OptionCard
@@ -237,9 +241,9 @@ function Studio() {
                 ><div className="mx-auto w-14"><PerfumeBottle creation={{...draft,concentration:c.id}} showLabel={false}/></div></OptionCard>
               ))}
             </div>
-          </Block>
+          </Block>}
 
-          <Block n="03" title="Bottle size">
+          {stage===2 && <Block n="03" title="Bottle size">
             <div className="grid grid-cols-3 gap-3">
               {SIZES.map((s) => (
                 <OptionCard
@@ -251,9 +255,9 @@ function Studio() {
                 />
               ))}
             </div>
-          </Block>
+          </Block>}
 
-          <Block n="04" title="Bottle design">
+          {stage===3 && <Block n="04" title="Bottle design">
             <div className="grid grid-cols-3 gap-3">
               {BOTTLES.map((b) => (
                 <OptionCard
@@ -300,9 +304,9 @@ function Studio() {
             </div>
             <p className="mb-3 mt-8 font-display text-xl">Cap shape</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{CAP_SHAPES.map(c=><OptionCard key={c.id} selected={(draft.capShape??"classic")===c.id} onClick={()=>actions.updateDraft({capShape:c.id})} title={c.name} meta={c.price?`+ ${formatINR(c.price)}`:"Included"}><div className="mx-auto w-20"><PerfumeBottle creation={{...draft,capShape:c.id}} showLabel={false}/></div></OptionCard>)}</div>
-          </Block>
+          </Block>}
 
-          <Block n="05" title="Packaging" hint="Choose your presentation from three product-style reference images. Final supplier samples may vary.">
+          {stage===4 && <Block n="05" title="Packaging" hint="Choose your presentation from three product-style reference images. Final supplier samples may vary.">
             <div className="grid gap-3 sm:grid-cols-3">
               {PACKAGING.map((p) => (
                 <OptionCard
@@ -316,9 +320,9 @@ function Studio() {
               ))}
             </div>
             <p className="mt-2 text-xs text-muted-foreground">Essential carton image: Packamor supplier reference. Signature and Heirloom: Scentify concept photography.</p>
-          </Block>
+          </Block>}
 
-          <Block n="06" title="Name & engraving">
+          {stage===5 && <Block n="06" title="Name & engraving">
             <div className="grid gap-6 sm:grid-cols-2">
               <label className="block">
                 <span className="eyebrow">Perfume name *</span>
@@ -374,11 +378,9 @@ function Studio() {
 
               </div>
             </div>
-          </Block>
+          </Block>}
 
-          <Button variant="gold" size="xl" className="hidden w-full lg:flex" disabled={!!issue} onClick={goPreview}>
-            Preview & add to cart <ArrowRight />
-          </Button>
+          <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5"><Button type="button" variant="outlineLuxe" disabled={stage===0} onClick={()=>moveStage(stage-1)}>Back</Button><Button type="button" variant="gold" onClick={()=>{if(stage===0&&(!draft.top.length||!draft.heart.length||!draft.base.length)){toast.error("Select at least one note in each layer.");return;}if(stage===5)goPreview();else moveStage(stage+1);}}>{stage===5?"Preview & add to cart":"Continue"} <ArrowRight/></Button></div>
         </div>
       </div>
 
