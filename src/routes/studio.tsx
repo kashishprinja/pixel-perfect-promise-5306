@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Bookmark } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import packagingPhoto from "@/assets/packaging.jpg";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,9 +80,19 @@ const scenarios = [
   { title: "Cozy café", family: "gourmand", hint: "Relaxed weekends and cool weather" },
   { title: "Golden evening", family: "oriental", hint: "Festivals and special events" },
 ];
+function PackagingVisual({ kind }: { kind: string }) {
+  return <svg viewBox="0 0 180 120" className="h-auto w-full" role="img" aria-label={kind + " packaging concept illustration"}>
+    <ellipse cx="90" cy="108" rx="65" ry="7" fill="#cbbba5" opacity=".5"/>
+    {kind === "essential" ? <g><path d="M54 14H116L135 29V105H54Z" fill="#f0e6d1" stroke="#bba47d"/><path d="M116 14L135 29V105L116 92Z" fill="#c5b08a"/><rect x="62" y="25" width="46" height="67" fill="none" stroke="#b69b65"/><text x="85" y="62" textAnchor="middle" fontSize="7" fill="#775e38">SCENTIFY</text></g> : kind === "signature" ? <g><rect x="27" y="28" width="126" height="76" rx="3" fill="#e3d1b5" stroke="#b69b65"/><rect x="23" y="20" width="134" height="22" rx="2" fill="#f6eddd" stroke="#b69b65"/><path d="M80 20H97V104H80Z" fill="#a98a59"/><path d="M89 27Q48 -3 61 26Q65 39 89 27Q126 -3 119 26Q112 39 89 27" fill="none" stroke="#a98a59" strokeWidth="5"/><text x="89" y="80" textAnchor="middle" fontSize="8" fill="#634e34">SCENTIFY</text></g> : <g><rect x="21" y="49" width="138" height="57" rx="4" fill="#67432e" stroke="#432b20"/><rect x="21" y="12" width="138" height="39" rx="4" fill="#8f6343" stroke="#432b20"/><rect x="28" y="18" width="124" height="26" fill="#573728" stroke="#be9b66"/><rect x="28" y="55" width="124" height="41" rx="3" fill="#4c2631"/><rect x="81" y="47" width="18" height="10" rx="2" fill="#c9a45e"/><text x="90" y="35" textAnchor="middle" fontSize="8" fill="#e5c997">SCENTIFY</text></g>}
+  </svg>;
+}
 function Studio() {
   const { draft } = useScentify();
   const navigate = useNavigate();
+  const [expanded, setExpanded] = useState(false);
+  const [request, setRequest] = useState("");
+  const [budget, setBudget] = useState(6000);
+  const [advice, setAdvice] = useState("");
   const price = priceCreation(draft);
   const issue = textIssue(draft.name) || textIssue(draft.engraving);
   const selectedNotes = NOTES.filter(n => draft[n.tier].includes(n.id));
@@ -119,13 +130,13 @@ function Studio() {
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
         {/* Live preview */}
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
           <div className="bg-champagne-gradient border border-border p-6 md:p-10">
             <div className="flex items-center justify-between">
               <p className="eyebrow">Live preview</p>
               <p className="text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">{draft.size} ml</p>
             </div>
-            <div className="mx-auto mt-4 w-52 md:w-72">
+            <div className="mx-auto mt-4 w-36 md:w-44">
               <PerfumeBottle creation={draft} />
             </div>
             <p className="mt-2 text-center font-display text-3xl italic">{issue ? "Your Signature" : draft.name.trim() || "Your Signature"}</p>
@@ -155,7 +166,7 @@ function Studio() {
         </aside>
 
         {/* Controls */}
-        <div className="space-y-12 pb-28 lg:pb-0">
+        <div className="space-y-12 pb-36">
           <section className="border border-border bg-card p-5 md:p-7">
             <p className="eyebrow">Discover by experience</p>
             <h2 className="mt-2 text-3xl">What should your scent feel like?</h2>
@@ -176,6 +187,24 @@ function Studio() {
               <p className="mt-2 text-xs text-muted-foreground">Visual associations are illustrative, not a substitute for smelling a sample.</p>
             </div>
           </section>
+          <section className="border border-gold/40 bg-card p-5">
+            <p className="eyebrow">Smart scent advisor · Rule-based demo</p>
+            <h2 className="mt-2 text-3xl">Describe your ideal fragrance</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Try “fresh for college”, “warm vanilla for winter”, or “office meetings”.</p>
+            <Input className="mt-4" value={request} onChange={e=>setRequest(e.target.value)} placeholder="Describe an occasion or feeling" />
+            <label className="mt-4 block text-sm">Maximum product budget (₹)<Input type="number" min={0} value={budget} onChange={e=>setBudget(Number(e.target.value))}/></label>
+            <Button variant="gold" className="mt-4" onClick={()=>{
+              const q=request.toLowerCase();
+              const family=/vanilla|sweet|cafe|café|winter|cozy|cosy/.test(q)?"gourmand":/festival|festive|celebration|gift|flower/.test(q)?"floral":/office|meeting|wood|formal/.test(q)?"woody":/amber|bold|spice/.test(q)?"oriental":/beach|summer|citrus|college/.test(q)?"citrus":"fresh";
+              const f=FAMILIES.find(x=>x.id===family)!;
+              const candidate={...draft,...f.recipe};
+              const options=SIZES.map(x=>({...candidate,size:x.id,packaging:"essential" as const})).reverse();
+              const fit=options.find(x=>priceCreation(x).total<=budget);
+              if(fit){actions.updateDraft(fit);setAdvice(f.name+" notes suit your request. "+f.mood+". Recommended "+fit.size+" ml at "+formatINR(priceCreation(fit).total)+" (delivery excluded).");}
+              else {setAdvice("Suggested family: "+f.name+". No available size fits this budget with your current bottle and cap. Try a higher budget or simpler options.");}
+            }}>Find my scent</Button>
+            {advice && <p role="status" className="mt-4 border-t border-border pt-3 text-sm">{advice}</p>}
+          </section>
           <Block n="01" title="Fragrance notes" hint={`Choose one or two notes for each layer of your pyramid.`}>
             <div className="space-y-8">
               {(["top", "heart", "base"] as const).map((tier) => (
@@ -186,6 +215,7 @@ function Studio() {
                       {TIER_META[tier].subtitle}
                     </p>
                   </div>
+                  <p className="mb-3 text-sm text-gold" aria-live="polite">Choose 1 or 2 of {NOTES.filter(n => n.tier === tier).length} available notes · {draft[tier].length}/2 selected {draft[tier].length === 2 ? "— limit reached; remove one to change" : ""}</p>
                   <div className="grid grid-cols-2 gap-3">
                     {NOTES.filter((n) => n.tier === tier).map((n) => {
                       const selected = draft[tier].includes(n.id);
@@ -284,7 +314,8 @@ function Studio() {
             </div>
           </Block>
 
-          <Block n="05" title="Packaging">
+          <Block n="05" title="Packaging" hint="Choose your presentation. Illustrations show the three packaging concepts.">
+            <img src={packagingPhoto} alt="Scentify packaging inspiration photograph" className="mb-4 h-44 w-full object-cover" />
             <div className="grid gap-3 sm:grid-cols-3">
               {PACKAGING.map((p) => (
                 <OptionCard
@@ -294,7 +325,7 @@ function Studio() {
                   title={p.name}
                   subtitle={p.description}
                   meta={p.price ? `+ ${formatINR(p.price)}` : "Included"}
-                />
+                ><PackagingVisual kind={p.id}/></OptionCard>
               ))}
             </div>
           </Block>
@@ -351,9 +382,11 @@ function Studio() {
         </div>
       </div>
 
-      {/* Mobile sticky bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 backdrop-blur-md lg:hidden">
-        <div className="container-luxe flex items-center justify-between gap-4 py-3">
+      {/* Persistent live preview on every screen */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/40 bg-background/95 shadow-lg backdrop-blur-md">
+        {expanded && <div className="mx-auto flex max-w-xl items-center gap-4 border-b border-border p-3"><div className="w-32 shrink-0"><PerfumeBottle creation={draft}/></div><div className="w-40"><PackagingVisual kind={draft.packaging}/><p className="text-xs">{PACKAGING.find(p=>p.id===draft.packaging)?.name}</p></div><div className="text-xs"><p>{draft.size} ml</p><p>{CAPS.find(c=>c.id===draft.cap)?.name}</p><p>{draft.font ?? FONTS[0]}</p></div></div>}
+        <div className="container-luxe flex items-center justify-between gap-2 py-2">
+          <button type="button" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded} className="flex items-center gap-2 text-left"><div className="w-12 shrink-0"><PerfumeBottle creation={draft}/></div><span className="text-xs"><strong className="block">Live bottle</strong>{expanded?"Hide details":"Expand preview"}</span></button>
           <div>
             <p className="text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground">Total</p>
             <p className="font-display text-2xl leading-none">{formatINR(price.total)}</p>
