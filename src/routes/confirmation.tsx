@@ -23,7 +23,7 @@ export const Route = createFileRoute("/confirmation")({
 });
 
 function Confirmation() {
-  const { orders, lastOrderId } = useScentify();
+  const { orders, lastOrderId, discoveryCoupons } = useScentify();
   const hydrated = useHydrated();
   const order = orders.find((o) => o.id === lastOrderId);
 
@@ -62,6 +62,7 @@ function Confirmation() {
       </div>
 
       <div className="mx-auto mt-8 max-w-2xl border border-gold/40 bg-card p-5"><p className="eyebrow">Your fragrance journey · Preview</p><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{["Confirmed","Blending","Packaging","Delivery"].map((step,i)=><div key={step} className={i===0?"border border-gold p-3 text-sm":"border border-border p-3 text-sm text-muted-foreground"}>{i+1}. {step}<p className="text-xs">{i===0?"Complete":"Pending"}</p></div>)}</div></div>
+      {discoveryCoupons.filter(c=>c.orderId===order.id).map(c=><div key={c.code} className="mx-auto mt-5 max-w-xl border border-gold bg-champagne-gradient p-6 text-center"><p className="eyebrow">Your discovery privilege</p><h2 className="mt-2 text-3xl">{formatINR(c.value)} fragrance credit</h2><p className="mt-3 font-mono text-lg">{c.code}</p><p className="mt-2 text-sm">{c.used?"Redeemed":"Redeem once on your next full-size fragrance on this device."}</p><Button asChild variant="gold" className="mt-4"><Link to="/studio">Create my signature</Link></Button></div>)}
       {hero && (
         <div className="mx-auto mt-14 w-56 animate-float md:w-72">
           <PerfumeBottle creation={hero} />
@@ -110,6 +111,7 @@ function Confirmation() {
               <dt className="text-muted-foreground">{order.method === "express" ? "Express" : "Standard"} delivery</dt>
               <dd>{order.delivery ? formatINR(order.delivery) : "Complimentary"}</dd>
             </div>
+            {!!order.discoveryDiscount&&<div className="flex justify-between"><dt>Discovery credit</dt><dd>−{formatINR(order.discoveryDiscount)}</dd></div>}
             <div className="flex justify-between border-t border-border pt-3">
               <dt className="eyebrow">Order total (preview)</dt>
               <dd className="font-display text-2xl">{formatINR(order.total)}</dd>
