@@ -87,7 +87,7 @@ function Checkout() {
     e.preventDefault();
     if (contentError || paying || !cart.length) return;
     const errs = validateCheckout(form);
-    if (form.cardNumber.replace(/\D/g, "") !== "4242424242424242") errs.cardNumber = "Use only the demonstration card 4242 4242 4242 4242.";
+    if (form.cardNumber.replace(/\D/g, "") !== "4242424242424242") errs.cardNumber = "Use only the preview payment card 4242 4242 4242 4242.";
     setErrors(errs);
     if (Object.keys(errs).length) {
       const first = Object.keys(errs)[0];
@@ -139,7 +139,7 @@ function Checkout() {
     <div className="container-luxe pt-8 md:pt-12">
       <JourneySteps current="/checkout" />
       <h1 className="mt-10 text-5xl md:text-6xl">Checkout</h1>
-      <div className="mt-5 border border-gold/40 bg-card p-5"><p className="eyebrow">College project · Demo checkout</p><p className="mt-2 text-sm">No real payment or delivery. Use sample details only.</p><Button type="button" variant="gold" className="mt-3" onClick={()=>{setForm({fullName:"Demo Customer",email:"demo@example.com",phone:"9999999999",address:"12 Sample Avenue",city:"Delhi",postcode:"110001",country:"India",cardName:"Demo Customer",cardNumber:"4242 4242 4242 4242",expiry:"12/35",cvc:"123"});setErrors({});}}>Fill demo address & payment</Button></div>
+      <div className="mt-5 border border-gold/40 bg-card p-5"><p className="eyebrow">SCENTIFY · Preview Checkout</p><p className="mt-2 text-sm">Explore your purchase journey with sample details. No real payment or delivery.</p><Button type="button" variant="gold" className="mt-3" onClick={()=>{setForm({fullName:"Scentify Guest",email:"guest@example.com",phone:"9999999999",address:"12 Sample Avenue",city:"Delhi",postcode:"110001",country:"India",cardName:"Scentify Guest",cardNumber:"4242 4242 4242 4242",expiry:"12/35",cvc:"123"});setErrors({});}}>Use sample checkout details</Button></div>
 
       <form onSubmit={submit} noValidate className="mt-10 grid gap-12 lg:grid-cols-[1fr_400px]">
         <div className="space-y-12">
@@ -215,7 +215,7 @@ function Checkout() {
               </span>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              Demo mode — use test card <span className="text-foreground">4242 4242 4242 4242</span>, any future expiry and any CVC.
+              Preview payment — use test card <span className="text-foreground">4242 4242 4242 4242</span>, any future expiry and any CVC.
             </p>
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
               <Field label="Name on card" error={errors.cardName} className="sm:col-span-2">
@@ -272,7 +272,7 @@ function Checkout() {
                 <Loader2 className="animate-spin" /> Processing payment…
               </>
             ) : (
-              <>Place demo order · {formatINR(total)}</>
+              <>Confirm preview order · {formatINR(total)}</>
             )}
           </Button>
         </aside>
