@@ -59,7 +59,7 @@ function Preview() {
     { label: "Bottle design", value: price.bottle },
     { label: "Cap finish", value: price.cap },
     { label: `Packaging · ${pack?.name}`, value: price.packaging },
-    { label: "Engraving", value: price.engraving },
+    { label: "Engraving (complimentary)", value: price.engraving },
   ];
 
   return (
