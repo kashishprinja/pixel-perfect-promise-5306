@@ -41,6 +41,18 @@ function Cap({ bottle, gradId, design }: { bottle: Creation["bottle"]; gradId: s
   return <rect x="80" y="38" width="60" height="66" rx="2" style={{ fill }} />;
 }
 
+const BOTTLE_IMAGES: Record<Creation["bottle"], string> = {
+  monolith: "/bottle-monolith.png",
+  facette: "/bottle-facette.png",
+  orb: "/bottle-orb.png",
+  tall: "/bottle-column.png",
+  oval: "/bottle-petal.png",
+};
+
+export function BottlePhoto({ bottle, className }: { bottle: Creation["bottle"]; className?: string }) {
+  return <img src={BOTTLE_IMAGES[bottle]} alt={`${bottle === "tall" ? "Column" : bottle === "oval" ? "Petal" : bottle} perfume bottle product reference`} className={cn("h-auto w-full object-contain", className)} loading="lazy" />;
+}
+
 export function PerfumeBottle({
   creation,
   className,
