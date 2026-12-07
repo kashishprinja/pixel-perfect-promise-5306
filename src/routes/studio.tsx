@@ -102,6 +102,8 @@ function Studio() {
   const issue = textIssue(draft.name) || textIssue(draft.engraving);
   const selectedNotes = NOTES.filter(n => draft[n.tier].includes(n.id));
 
+  const compatibleFamilies=FAMILIES.map(f=>({name:f.name,score:Math.round(100*["top","heart","base"].reduce((sum,t)=>{const tier=t as Tier;const current=draft[tier];const reference=f.recipe[tier];return sum+current.filter(n=>reference.includes(n)).length/Math.max(current.length,reference.length,1);},0)/3)})).sort((a,b)=>b.score-a.score);
+  const closest=compatibleFamilies[0];
   const toggleNote = (tier: Tier, id: string) => {
     const current = draft[tier];
     if (current.includes(id)) {
@@ -157,7 +159,7 @@ function Studio() {
               <p className="mt-3 text-sm leading-relaxed">{selectedNotes.map(n => associations[n.id]?.[1]).filter(Boolean).join(" ")}</p>
               <div className="mt-4 grid grid-cols-3 gap-2">{Array.from(new Set(selectedNotes.map(n=>associations[n.id]?.[0]))).filter(Boolean).map(family=>{const f=FAMILIES.find(x=>x.id===family);return f ? <figure key={f.id}><img src={f.image} alt={f.name+" inspiration"} className="h-24 w-full object-cover" /><figcaption className="mt-1 text-xs text-muted-foreground">{f.name}</figcaption></figure>:null;})}</div>
               <div className="mt-5 space-y-2">
-                <p className="eyebrow">Illustrative scent profile</p>
+                <p className="eyebrow">Illustrative scent profile</p>{closest&&<div className="border border-border bg-card p-3"><p className="text-xs">Closest signature recipe</p><p className="font-display text-xl">{closest.name} · {closest.score}% match</p><p className="mt-1 text-[11px] text-muted-foreground">Recipe overlap across top, heart and base notes. This is a guide to style, not a chemical compatibility or safety test.</p></div>}
                 {([{name:"Freshness",ids:["bergamot","lemon","neroli","lavender","musk"]},{name:"Sweetness",ids:["vanilla","amber","rose","neroli"]},{name:"Floral",ids:["rose","jasmine","iris","lavender","neroli"]},{name:"Warmth",ids:["amber","vanilla","oud","sandalwood","pink-pepper"]},{name:"Woody",ids:["sandalwood","oud"]}]).map(m=>{const value=Math.round(100*selectedNotes.filter(n=>m.ids.includes(n.id)).length/Math.max(selectedNotes.length,1));return <div key={m.name} className="grid grid-cols-[80px_1fr_40px] items-center gap-2 text-xs"><span>{m.name}</span><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-gold transition-all" style={{width:value+"%"}}/></div><span>{value}%</span></div>;})}
                 <p className="text-xs text-muted-foreground">Scores represent selected-note associations, not measured fragrance strength.</p>
               </div>
@@ -422,7 +424,7 @@ function Studio() {
           </section>
 
           <section className="border-b border-border pb-6">
-            <p className="eyebrow">Signature Styling</p><h2 className="mt-2 text-3xl">Style my entire bottle</h2><p className="mt-2 text-sm text-muted-foreground">Choose a coordinated design inspired by your selected notes, with coordinated design options.</p>
+            <p className="eyebrow">Fragrance compatibility guide</p>{closest&&<p className="mt-2 text-sm">Your current notes have a {closest.score}% recipe match with our {closest.name} signature. This is a comparison of selected notes, not a prediction of real-world scent performance or safety.</p>}<p className="eyebrow mt-5">Signature Styling</p><h2 className="mt-2 text-3xl">Style my entire bottle</h2><p className="mt-2 text-sm text-muted-foreground">Choose a coordinated design inspired by your selected notes, with coordinated design options.</p>
             <Button variant="gold" className="mt-3" onClick={()=>{const warm=draft.base.some(n=>["vanilla","amber","oud","sandalwood"].includes(n));const floral=draft.heart.some(n=>["rose","jasmine","iris"].includes(n));actions.updateDraft(warm?{glassFinish:"amber",cap:"gold",labelStyle:"classic",font:"Cinzel",packaging:"essential"}:floral?{glassFinish:"blush",cap:"ivory",labelStyle:"botanical",font:"Great Vibes",packaging:"essential"}:{glassFinish:"frosted",cap:"ivory",labelStyle:"minimal",font:"Montserrat",packaging:"essential"});toast.success("Coordinated styling applied");setAssistantOpen(false);}}>Suggest bottle styling</Button>
           </section>
           <section className="border-b border-border pb-6">
