@@ -144,7 +144,7 @@ function Home() {
               {FEATURED.map((f) => (
                 <div key={f.id} className="flex items-center gap-5 py-6">
                   <div className="w-20 shrink-0">
-                    <PerfumeBottle creation={f.creation} showLabel={false} />
+                    <img src={"/bottle-"+(({tall:"column",oval:"petal"} as Record<string,string>)[f.creation.bottle]??f.creation.bottle)+".png"} alt={f.title+" bottle design reference"} className="aspect-square w-full object-cover" loading="lazy" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-3">
