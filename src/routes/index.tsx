@@ -60,6 +60,7 @@ function Home() {
             <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground md:text-lg">
               A perfume composed around who you are — your personality, your moods, the moments you want to remember.
             </p>
+            <p className="mt-5 inline-block border border-gold/50 bg-background/80 px-4 py-2 text-sm">Launch offer · Create from ₹700 · Free engraving</p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Button asChild variant="gold" size="xl">
                 <Link to="/quiz">
@@ -81,9 +82,9 @@ function Home() {
           <span className="hidden md:inline">·</span>
           <span>13 rare ingredients</span>
           <span className="hidden md:inline">·</span>
-          <span>Personal engraving</span>
+          <span>Complimentary engraving & standard packaging</span>
           <span className="hidden md:inline">·</span>
-          <span>Free delivery over ₹5,000</span>
+          <span>Free standard delivery from ₹1,999</span>
         </div>
       </div>
 
