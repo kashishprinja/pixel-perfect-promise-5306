@@ -56,7 +56,7 @@ function Field({ label, error, children, className }: { label: string; error?: s
 const inputCls = "h-12 rounded-none bg-card text-base";
 
 function Checkout() {
-  const { cart, profile } = useScentify();
+  const { cart, profile, discoveryCoupons } = useScentify();
   const hydrated = useHydrated();
   const navigate = useNavigate();
   const [form, setForm] = useState<CheckoutForm>(EMPTY_CHECKOUT);
@@ -64,6 +64,9 @@ function Checkout() {
   const [giftNote, setGiftNote] = useState("");
   const [errors, setErrors] = useState<Partial<Record<keyof CheckoutForm, string>>>({});
   const [paying, setPaying] = useState(false);
+  const [couponInput,setCouponInput]=useState("");
+  const [couponCode,setCouponCode]=useState("");
+  const [couponMessage,setCouponMessage]=useState("");
 
   useEffect(() => {
     if (profile) setForm((f) => ({ ...f, fullName: f.fullName || profile.name, email: f.email || profile.email }));
@@ -72,7 +75,11 @@ function Checkout() {
   const contentError = cart.some(l => validateCreation(l.creation).length > 0) ? "Please remove invalid personalised items and return to the studio." : textIssue(giftNote);
   const subtotal = cartSubtotal(cart);
   const delivery = deliveryFee(subtotal, method);
-  const total = subtotal + delivery;
+  const eligible=cart.filter(l=>!l.creation.discoverySet).reduce((n,l)=>n+priceCreation(l.creation).total*l.qty,0);
+  const coupon=discoveryCoupons.find(c=>!c.used&&c.code===couponCode);
+  const discount=eligible&&coupon?Math.min(eligible,coupon.value):0;
+  const total = subtotal + delivery-discount;
+  const applyCoupon=(code:string)=>{const match=discoveryCoupons.find(c=>!c.used&&c.code.toUpperCase()===code.trim().toUpperCase());if(!eligible||!match){setCouponCode("");setCouponMessage(!eligible?"Add a full-size fragrance to redeem your credit.":"Coupon not found or already redeemed.");return;}setCouponCode(match.code);setCouponInput(match.code);setCouponMessage("Discovery credit applied.");};
 
   const set = (k: keyof CheckoutForm) => (e: React.ChangeEvent<HTMLInputElement>) => {
     let v = e.target.value;
@@ -102,6 +109,8 @@ function Checkout() {
         createdAt: new Date().toISOString(),
         lines: cart.map((l) => ({ creation: l.creation, qty: l.qty, unitPrice: priceCreation(l.creation).total })),
         subtotal,
+        discoveryDiscount:discount,
+        redeemedCoupon:discount?couponCode:undefined,
         delivery,
         total,
         method,
@@ -245,14 +254,16 @@ function Checkout() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-display text-lg italic">{l.creation.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {l.creation.size} ml · Qty {l.qty}
+                    {l.creation.discoverySet?"4 × 5 ml":l.creation.size+" ml"} · Qty {l.qty}
                   </p>
                 </div>
                 <span className="text-sm tabular-nums">{formatINR(priceCreation(l.creation).total * l.qty)}</span>
               </li>
             ))}
           </ul>
+          <div className="mt-5 border border-gold/40 p-3"><p className="eyebrow">Discovery credit</p><div className="mt-2 flex gap-2"><Input aria-label="Discovery coupon" value={couponInput} onChange={e=>setCouponInput(e.target.value)} placeholder="Enter coupon"/><Button type="button" variant="outlineLuxe" disabled={paying} onClick={()=>applyCoupon(couponInput)}>Apply</Button></div>{discoveryCoupons.filter(c=>!c.used).map(c=><button key={c.code} type="button" disabled={paying} className="mt-2 block text-xs underline" onClick={()=>applyCoupon(c.code)}>Use {formatINR(c.value)} credit · {c.code}</button>)}{couponMessage&&<p role="status" className="mt-2 text-xs">{couponMessage}</p>}{discount>0&&<button type="button" disabled={paying} className="mt-2 text-xs underline" onClick={()=>{setCouponCode("");setCouponInput("");setCouponMessage("");}}>Remove credit</button>}</div>
           <dl className="mt-6 space-y-2 border-t border-border pt-5 text-sm">
+            {discount>0&&<div className="flex justify-between text-gold"><dt>Discovery credit</dt><dd>−{formatINR(discount)}</dd></div>}
             <div className="flex justify-between">
               <dt className="text-muted-foreground">Subtotal</dt>
               <dd className="tabular-nums">{formatINR(subtotal)}</dd>
