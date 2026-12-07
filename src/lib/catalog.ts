@@ -10,7 +10,9 @@ export type FamilyId = "floral" | "woody" | "citrus" | "fresh" | "oriental" | "g
 export type SizeId = 30 | 50 | 100;
 export type ConcentrationId = "edt" | "edp" | "extrait";
 export type BottleId = "monolith" | "facette" | "orb";
-export type CapId = "gold" | "ivory" | "walnut";
+export type CapId = "gold" | "ivory" | "walnut" | "silver" | "rose" | "black" | "crystal";
+export type CapShape = "classic" | "cylinder" | "sphere" | "faceted" | "square";
+export const CAP_SHAPES: {id: CapShape; name: string; price: number}[] = [{id:"classic",name:"Original",price:0},{id:"cylinder",name:"Cylinder",price:0},{id:"sphere",name:"Sphere",price:150},{id:"faceted",name:"Faceted jewel",price:250},{id:"square",name:"Square",price:100}];
 export type PackagingId = "essential" | "signature" | "heirloom";
 
 export interface Note {
@@ -74,6 +76,10 @@ export const CAPS: { id: CapId; name: string; price: number }[] = [
   { id: "gold", name: "Champagne Gold", price: 0 },
   { id: "ivory", name: "Ivory Resin", price: 0 },
   { id: "walnut", name: "Walnut Wood", price: 300 },
+  { id: "silver", name: "Polished Silver", price: 150 },
+  { id: "rose", name: "Rose Gold", price: 200 },
+  { id: "black", name: "Matte Black", price: 100 },
+  { id: "crystal", name: "Crystal Finish", price: 350 },
 ];
 
 export const PACKAGING: { id: PackagingId; name: string; description: string; price: number }[] = [
