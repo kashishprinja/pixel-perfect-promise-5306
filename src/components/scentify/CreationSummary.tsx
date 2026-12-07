@@ -1,4 +1,4 @@
-import { BOTTLES, CAPS, CAP_SHAPES, CONCENTRATIONS, PACKAGING, noteById } from "@/lib/catalog";
+import { BOTTLES, CAPS, CAP_SHAPES, GLASS_FINISHES, CONCENTRATIONS, PACKAGING, noteById } from "@/lib/catalog";
 import type { Creation } from "@/lib/creation";
 
 export function creationDetails(c: Creation) {
@@ -9,6 +9,8 @@ export function creationDetails(c: Creation) {
     { label: "Concentration", value: CONCENTRATIONS.find((x) => x.id === c.concentration)?.label ?? "" },
     { label: "Size", value: `${c.size} ml` },
     { label: "Bottle", value: `${BOTTLES.find((b) => b.id === c.bottle)?.name} · ${CAPS.find((x) => x.id === c.cap)?.name} cap · ${CAP_SHAPES.find(x=>x.id===(c.capShape??"classic"))?.name ?? "Original"}` },
+    {label:"Glass finish",value:GLASS_FINISHES.find(x=>x.id===(c.glassFinish??"clear"))?.name??"Crystal clear"},
+    {label:"Label style",value:c.labelStyle??"classic"},
     { label: "Packaging", value: PACKAGING.find((p) => p.id === c.packaging)?.name ?? "" },
     ...(c.engraving.trim() ? [{ label: "Engraving", value: `“${c.engraving.trim()}”` }] : []),
   ];
