@@ -42,6 +42,7 @@ function Home() {
   const navigate = useNavigate();
   const [family,setFamily]=useState<FamilyId>("floral");
   const [discoveryOpen,setDiscoveryOpen]=useState(false);
+  const [giftsOpen,setGiftsOpen]=useState(false);
   useEffect(() => {
     // Warm the product image cache after the initial page load, before opening the dialog.
     const warm = () => { const image = new Image(); image.fetchPriority = "low"; image.src = discoveryImage; };
@@ -53,7 +54,16 @@ function Home() {
   const chosen=FAMILIES.find(f=>f.id===family)!;
   const make=(id:FamilyId)=>({...DEFAULT_CREATION,...FAMILIES.find(f=>f.id===id)!.recipe,name:names[id],size:30 as const,concentration:"edt" as const});
   const openStudio=(id:FamilyId)=>{actions.setDraft(make(id));navigate({to:"/studio"});};
+  const giftSets = [
+    {title:"Birthday Bloom",occasion:"Birthdays",description:"A bright floral fragrance with a personalised birthday engraving, presented in a linen gift box.",creation:{...make("floral"),name:"Birthday Bloom",concentration:"edp",packaging:"signature",engraving:"Happy Birthday"},family:"floral"},
+    {title:"Wedding Keepsake",occasion:"Wedding celebrations",description:"A warm amber-inspired fragrance in a premium walnut presentation case, with space for a name or special date.",creation:{...make("oriental"),name:"Wedding Keepsake",size:50,concentration:"edp",packaging:"heirloom",engraving:"Best Wishes"},family:"oriental"},
+    {title:"Festive Glow",occasion:"Festivals & milestones",description:"A comforting vanilla-inspired fragrance with a signature gift box and complimentary engraving.",creation:{...make("gourmand"),name:"Festive Glow",concentration:"edp",packaging:"signature",engraving:"Celebrate"},family:"gourmand"},
+    {title:"The Executive Edit",occasion:"Corporate gifting",description:"An elegant woody fragrance in a classic bottle and linen presentation box, ideal for professional appreciation.",creation:{...make("woody"),name:"The Executive Edit",concentration:"edp",packaging:"signature",engraving:"Thank You"},family:"woody"},
+    {title:"New Horizons",occasion:"Graduation & achievements",description:"An energetic citrus fragrance to celebrate a new beginning, with a personalised signature box.",creation:{...make("citrus"),name:"New Horizons",concentration:"edp",packaging:"signature",engraving:"New Beginnings"},family:"citrus"},
+    {title:"Little Joys",occasion:"Thank-you gifts",description:"A refreshing, everyday fragrance in a linen presentation box with a thoughtful engraved message.",creation:{...make("fresh"),name:"Little Joys",concentration:"edp",packaging:"signature",engraving:"Thank You"},family:"fresh"},
+  ] as const;
   return (
+    <>
     <Dialog open={discoveryOpen} onOpenChange={setDiscoveryOpen}>
     <div>
       {/* Hero */}
@@ -85,6 +95,7 @@ function Home() {
                 </Link>
               </Button>
               <DialogTrigger asChild><Button variant="outlineLuxe" size="xl">Explore Discovery Set</Button></DialogTrigger>
+              <Button variant="outlineLuxe" size="xl" onClick={()=>setGiftsOpen(true)}>Explore Gift Sets</Button>
             </div>
           </div>
         </div>
@@ -109,7 +120,7 @@ function Home() {
         <p className="mt-5 text-lg font-display">{chosen.tagline}</p><p className="mt-2 text-sm text-muted-foreground">{chosen.mood}</p><Button variant="gold" className="mt-6" size="xl" onClick={()=>openStudio(family)}>Make it mine <ArrowRight/></Button></div>
         <div className="relative isolate overflow-hidden border border-border bg-champagne-gradient p-6 text-center"><img src={chosen.image} alt={chosen.name+" inspiration"} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20"/><p className="eyebrow">Interactive fragrance atelier</p><div className="mx-auto w-56 animate-float sm:w-72"><PerfumeBottle creation={make(family)}/></div><h3 className="text-3xl italic">{names[family]}</h3><p className="mt-2 text-sm">{formatINR(priceCreation(make(family)).total)} · 30 ml</p></div>
       </section>
-      <section className="bg-champagne-gradient py-16 md:py-24"><div className="container-luxe"><SectionTitle eyebrow="The Experience Edit" title={<>What does your day <em>smell like?</em></>} center>Explore fragrances inspired by your everyday moments.</SectionTitle><div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">{([{name:"The Everyday Edit",desc:"College & everyday confidence",id:"fresh"},{name:"The Power Edit",desc:"Meetings & professional occasions",id:"woody"},{name:"The Escape Edit",desc:"Travel & summer mornings",id:"citrus"},{name:"The Comfort Edit",desc:"Café visits & quiet weekends",id:"gourmand"},{name:"The Celebration Edit",desc:"Festivities & milestones",id:"oriental"},{name:"The Gifting Edit",desc:"Thoughtful personalised gifts",id:"floral"}] as const).map(e=><button type="button" key={e.id} onClick={()=>openStudio(e.id)} className="group overflow-hidden border border-border bg-card text-left"><div className="overflow-hidden"><img src={FAMILIES.find(f=>f.id===e.id)!.image} alt={e.desc+" fragrance inspiration"} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"/></div><div className="p-4"><h3 className="text-2xl">{e.name}</h3><p className="mt-1 text-xs text-muted-foreground">{e.desc}</p><p className="mt-3 text-xs text-gold">Explore this scent →</p></div></button>)}</div></div></section>
+      <section className="bg-champagne-gradient py-16 md:py-24"><div className="container-luxe"><SectionTitle eyebrow="The Experience Edit" title={<>What does your day <em>smell like?</em></>} center>Explore fragrances inspired by your everyday moments.</SectionTitle><div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">{([{name:"The Everyday Edit",desc:"College & everyday confidence",id:"fresh"},{name:"The Power Edit",desc:"Meetings & professional occasions",id:"woody"},{name:"The Escape Edit",desc:"Travel & summer mornings",id:"citrus"},{name:"The Comfort Edit",desc:"Café visits & quiet weekends",id:"gourmand"},{name:"The Celebration Edit",desc:"Festivities & milestones",id:"oriental"},{name:"The Gifting Edit",desc:"Thoughtful personalised gifts",id:"floral"}] as const).map(e=><button type="button" key={e.id} onClick={()=>e.id==="floral"?setGiftsOpen(true):openStudio(e.id)} className="group overflow-hidden border border-border bg-card text-left"><div className="overflow-hidden"><img src={FAMILIES.find(f=>f.id===e.id)!.image} alt={e.desc+" fragrance inspiration"} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"/></div><div className="p-4"><h3 className="text-2xl">{e.name}</h3><p className="mt-1 text-xs text-muted-foreground">{e.desc}</p><p className="mt-3 text-xs text-gold">Explore this scent →</p></div></button>)}</div></div></section>
       {/* How it works */}
       <section className="container-luxe py-16 md:py-24">
         <SectionTitle eyebrow="The Journey" title={<>From a feeling to <em>a flacon</em></>} center>
@@ -249,5 +260,24 @@ function Home() {
       </section>
     </DialogContent>
     </Dialog>
+    <Dialog open={giftsOpen} onOpenChange={setGiftsOpen}>
+      <DialogContent className="max-h-[90dvh] w-[95vw] max-w-5xl overflow-y-auto p-5 md:p-8">
+        <DialogTitle className="pr-8 font-display text-4xl">The Gift Atelier</DialogTitle>
+        <DialogDescription>Thoughtful personalised fragrances for every milestone. Each set includes one perfume, selected gift packaging and complimentary engraving.</DialogDescription>
+        <img src={packagingImg} alt="Scentify linen gift box and wooden keepsake case" className="max-h-52 w-full object-cover" loading="eager"/>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {giftSets.map(g=><article key={g.title} className="overflow-hidden border border-border bg-card">
+            <div className="relative isolate flex h-48 items-center justify-center overflow-hidden bg-champagne-gradient">
+              <img src={FAMILIES.find(f=>f.id===g.family)!.image} alt={g.occasion+" fragrance inspiration"} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-25" loading="lazy"/>
+              <div className="w-28"><PerfumeBottle creation={g.creation}/></div>
+            </div>
+            <div className="p-4"><p className="eyebrow">{g.occasion}</p><h3 className="mt-2 text-2xl">{g.title}</h3><p className="mt-2 text-sm text-muted-foreground">{g.description}</p><p className="mt-3 text-xs">{g.creation.size} ml EDP · {g.creation.packaging==="heirloom"?"Walnut case":"Signature box"}</p><p className="mt-3 font-display text-2xl">{formatINR(priceCreation(g.creation).total)}</p>
+            <div className="mt-4 flex flex-col gap-2"><Button variant="gold" onClick={()=>{setGiftsOpen(false);actions.setDraft({...g.creation});navigate({to:"/studio"});}}>Personalise gift <ArrowRight/></Button><Button variant="outlineLuxe" onClick={()=>{actions.addToCart({...g.creation});toast.success(g.title+" added to your cart");setGiftsOpen(false);navigate({to:"/cart"});}}>Add gift to cart</Button></div></div>
+          </article>)}
+        </div>
+        <p className="text-xs text-muted-foreground">Prices are calculated from the selected fragrance, bottle and packaging. Delivery is calculated at checkout.</p>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }
