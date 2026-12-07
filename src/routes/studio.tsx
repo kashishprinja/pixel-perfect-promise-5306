@@ -11,12 +11,12 @@ import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
 import { CompositionBar } from "@/components/scentify/CompositionBar";
 import {
   BOTTLES,
+  GLASS_FINISHES,
   FAMILIES,
   CAPS,
   CAP_SHAPES,
   CONCENTRATIONS,
   ENGRAVING_MAX,
-  ENGRAVING_PRICE,
   MAX_NOTES_PER_TIER,
   NAME_MAX,
   NOTES,
@@ -92,7 +92,7 @@ function Studio() {
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
   const [request, setRequest] = useState("");
-  const [budget, setBudget] = useState(6000);
+  const [budget, setBudget] = useState(1500);
   const [advice, setAdvice] = useState("");
   const price = priceCreation(draft);
   const issue = textIssue(draft.name) || textIssue(draft.engraving);
@@ -127,6 +127,7 @@ function Studio() {
         <h1 className="mt-4 text-5xl leading-[1.02] md:text-6xl">
           Compose your <em>signature</em>
         </h1>
+        <p className="mt-4 border border-gold/40 bg-champagne-gradient p-3 text-sm">Launch offer · Free engraving, complimentary essential packaging and selected glass finishes. Create from ₹700.</p>
       </header>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
@@ -213,6 +214,10 @@ function Studio() {
             }}>Find my scent</Button>
             {advice && <p role="status" className="mt-4 border-t border-border pt-3 text-sm">{advice}</p>}
           </section>
+          <section className="border border-gold/40 bg-card p-5">
+            <p className="eyebrow">Smart styling · Rule-based demo</p><h2 className="mt-2 text-3xl">Style my entire bottle</h2><p className="mt-2 text-sm text-muted-foreground">Choose a coordinated design inspired by your selected notes, with complimentary styling options.</p>
+            <Button variant="gold" className="mt-3" onClick={()=>{const warm=draft.base.some(n=>["vanilla","amber","oud","sandalwood"].includes(n));const floral=draft.heart.some(n=>["rose","jasmine","iris"].includes(n));actions.updateDraft(warm?{glassFinish:"amber",cap:"gold",labelStyle:"classic",font:"Cinzel",packaging:"essential"}:floral?{glassFinish:"blush",cap:"ivory",labelStyle:"botanical",font:"Great Vibes",packaging:"essential"}:{glassFinish:"frosted",cap:"ivory",labelStyle:"minimal",font:"Montserrat",packaging:"essential"});toast.success("Coordinated complimentary styling applied");}}>Suggest bottle styling</Button>
+          </section>
           <Block n="01" title="Fragrance notes" hint={`Choose one or two notes for each layer of your pyramid.`}>
             <div className="space-y-8">
               {(["top", "heart", "base"] as const).map((tier) => (
@@ -298,6 +303,10 @@ function Studio() {
                 </OptionCard>
               ))}
             </div>
+            <p className="mb-3 mt-8 font-display text-xl">Glass colour & finish</p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{GLASS_FINISHES.map(f=><OptionCard key={f.id} selected={(draft.glassFinish??"clear")===f.id} onClick={()=>actions.updateDraft({glassFinish:f.id})} title={f.name} meta={f.price?"+ "+formatINR(f.price):"Complimentary"}><div className="mx-auto w-20"><PerfumeBottle creation={{...draft,glassFinish:f.id}}/></div></OptionCard>)}</div>
+            <p className="mb-3 mt-8 font-display text-xl">Label design · Complimentary</p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{(["classic","minimal","botanical","noir"] as const).map(style=><OptionCard key={style} selected={(draft.labelStyle??"classic")===style} onClick={()=>actions.updateDraft({labelStyle:style})} title={style[0]?.toUpperCase()+style.slice(1)} meta="Free"><div className="mx-auto w-16"><PerfumeBottle creation={{...draft,labelStyle:style}}/></div></OptionCard>)}</div>
             <p className="mb-3 mt-8 font-display text-xl">Cap finish</p>
             <p className="mb-3 text-xs text-muted-foreground">Choose a finish and see it on your bottle immediately.</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -359,7 +368,7 @@ function Studio() {
                 </span>
               </label>
               <label className="block">
-                <span className="eyebrow">Engraving (optional) · + {formatINR(ENGRAVING_PRICE)}</span>
+                <span className="eyebrow">Engraving (optional) · FREE</span>
                 <Input
                   value={draft.engraving}
                   maxLength={ENGRAVING_MAX}
