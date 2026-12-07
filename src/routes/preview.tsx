@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import packagingImg from "@/assets/packaging.jpg";
 import { Button } from "@/components/ui/button";
 import { JourneySteps } from "@/components/scentify/JourneySteps";
-import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
+import { PerfumeBottle, BottlePhoto } from "@/components/scentify/PerfumeBottle";
 import { CompositionBar } from "@/components/scentify/CompositionBar";
 import { CreationSummary } from "@/components/scentify/CreationSummary";
 import { CONCENTRATIONS, PACKAGING, noteById } from "@/lib/catalog";
@@ -70,9 +70,9 @@ function Preview() {
       <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-20">
         <div className="bg-champagne-gradient relative flex items-center justify-center border border-border px-6 py-14">
           <div className="w-64 animate-float md:w-96">
-            <PerfumeBottle creation={draft} />
+            <BottlePhoto bottle={draft.bottle}/><p className="mt-2 text-center text-xs text-muted-foreground">Selected bottle photograph</p><details className="mt-3 text-center"><summary className="cursor-pointer text-sm underline">View personalised design</summary><div className="mx-auto w-40"><PerfumeBottle creation={draft}/></div></details>
           </div>
-          <span className="absolute left-6 top-6 eyebrow">Live preview</span>
+          <span className="absolute left-6 top-6 eyebrow">Product preview</span>
         </div>
 
         <div className="animate-fade-up">
