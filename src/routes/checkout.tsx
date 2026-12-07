@@ -62,6 +62,8 @@ function Checkout() {
   const [form, setForm] = useState<CheckoutForm>(EMPTY_CHECKOUT);
   const [method, setMethod] = useState<DeliveryMethod>("standard");
   const [giftNote, setGiftNote] = useState("");
+  const [isGift,setIsGift]=useState(false);
+  const [giftOccasion,setGiftOccasion]=useState("Birthday");
   const [errors, setErrors] = useState<Partial<Record<keyof CheckoutForm, string>>>({});
   const [paying, setPaying] = useState(false);
   const [couponInput,setCouponInput]=useState("");
@@ -211,9 +213,7 @@ function Checkout() {
             </div>
 
             {contentError && <p role="alert" className="mt-4 text-sm text-destructive">{contentError}</p>}
-            <Field label="Gift note (optional)" className="mt-6">
-              <Textarea value={giftNote} maxLength={200} onChange={(e) => setGiftNote(e.target.value)} placeholder="Handwritten on our ivory card…" className="min-h-24 rounded-none bg-card" />
-            </Field>
+            <div className="mt-6 border border-gold/40 bg-card p-5"><p className="eyebrow">The Gift Atelier</p><label className="mt-3 flex items-center gap-3 text-sm"><input type="checkbox" checked={isGift} onChange={e=>{setIsGift(e.target.checked);if(!e.target.checked)setGiftNote("");}}/>This fragrance is a gift</label>{isGift&&<div className="mt-4 space-y-4"><p className="text-xs text-muted-foreground">Use the recipient's details in the delivery form. A personalised gift message is complimentary; your selected packaging remains unchanged.</p><Field label="Occasion"><select value={giftOccasion} onChange={e=>setGiftOccasion(e.target.value)} className="h-12 w-full border border-border bg-background px-3">{["Birthday","Graduation","Anniversary","Wedding","Festive celebration","Thank you"].map(o=><option key={o}>{o}</option>)}</select></Field><div className="flex flex-wrap gap-2"><Button type="button" variant="outlineLuxe" onClick={()=>setGiftNote(giftOccasion==="Thank you"?"A little thank you, with heartfelt appreciation.":"Wishing you a beautiful "+giftOccasion.toLowerCase()+" and many memorable moments.")}>Suggest a message</Button></div><Field label="Your gift message"><Textarea value={giftNote} maxLength={200} onChange={e=>setGiftNote(e.target.value)} placeholder="A few thoughtful words…" className="min-h-24 rounded-none bg-background"/></Field><div className="border border-border bg-champagne-gradient p-5 text-center"><p className="eyebrow">SCENTIFY · {giftOccasion}</p><p className="mt-3 font-display text-xl italic">{giftNote||"Your personal message appears here."}</p><p className="mt-3 text-xs">{giftNote.length}/200 characters</p></div></div>}</div>
           </section>
 
           <section>
