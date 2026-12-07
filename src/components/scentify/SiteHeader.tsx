@@ -29,8 +29,8 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 transition-all duration-500",
-        scrolled || open ? "border-b border-border/70 bg-background/90 backdrop-blur-md" : "bg-transparent",
+        "sticky top-0 z-[45] border-b border-border bg-background text-foreground transition-shadow duration-300",
+        scrolled || open ? "shadow-sm" : "",
       )}
     >
       <div className="container-luxe flex h-16 items-center justify-between md:h-20">
@@ -46,13 +46,13 @@ export function SiteHeader() {
           SCENTIFY
         </Link>
 
-        <nav className="hidden items-center gap-9 lg:flex">
+        <nav className="hidden items-center gap-5 xl:gap-9 lg:flex">
           {NAV.map((n) => (
             <Link
               key={n.to}
               to={n.to}
               activeOptions={{ exact: n.to === "/" }}
-              className="relative text-[0.72rem] uppercase tracking-[0.22em] text-muted-foreground transition-colors hover:text-foreground"
+              className={cn("relative whitespace-nowrap text-[0.72rem] font-medium uppercase tracking-[0.14em] text-foreground transition-colors hover:text-gold", n.to === "/account" && "border border-gold/60 px-3 py-2")}
               activeProps={{ className: "text-foreground after:absolute after:-bottom-2 after:left-0 after:h-px after:w-full after:bg-gold" }}
             >
               {n.to==="/account"?(hydrated&&profile?"My Account":"Login / Sign Up"):n.label}
@@ -60,14 +60,14 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <Link to="/cart" className="relative -mr-2 p-2" aria-label={`Cart, ${count} items`}>
+        <div className="flex items-center gap-2"><Link to="/account" className="whitespace-nowrap border border-gold/60 px-2 py-2 text-[0.65rem] font-medium uppercase text-foreground lg:hidden" onClick={() => setOpen(false)}>{hydrated&&profile?"Account":"Login"}</Link><Link to="/cart" className="relative -mr-2 p-2" aria-label={`Cart, ${count} items`}>
           <ShoppingBag className="size-5" strokeWidth={1.4} />
           {count > 0 && (
             <span className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-gold text-[0.6rem] font-medium text-espresso">
               {count}
             </span>
           )}
-        </Link>
+        </Link></div>
       </div>
 
       {open && (
@@ -78,7 +78,7 @@ export function SiteHeader() {
               to={n.to}
               onClick={() => setOpen(false)}
               activeOptions={{ exact: n.to === "/" }}
-              className="border-b border-border/60 py-4 font-display text-2xl text-muted-foreground"
+              className="border-b border-border/60 py-4 font-display text-2xl text-foreground"
               activeProps={{ className: "text-foreground" }}
             >
               {n.to==="/account"?(hydrated&&profile?"My Account":"Login / Sign Up"):n.label}
