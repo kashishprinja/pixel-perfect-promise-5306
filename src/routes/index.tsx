@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import heroImg from "@/assets/hero-perfume.jpg";
-import trioImg from "@/assets/collection-trio.jpg";
 import packagingImg from "@/assets/packaging.jpg";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
@@ -126,7 +125,7 @@ function Home() {
       <section className="bg-background py-12 md:py-16">
         <div className="container-luxe grid items-center gap-8 lg:gap-14 lg:grid-cols-2">
           <div className="relative">
-            <img src={trioImg} alt="Three Scentify bottle designs: Monolith, Facette and Orb" width={1200} height={1200} loading="lazy" className="aspect-[4/5] w-full object-cover shadow-luxe" />
+            <div role="img" aria-label="Scentify signature perfume collection, three sculptural bottles on a champagne display" className="relative isolate flex aspect-[4/5] w-full flex-col justify-between overflow-hidden border border-gold/30 bg-champagne-gradient p-5 shadow-luxe sm:p-8" style={{background:"radial-gradient(ellipse at 30% 15%, #fffaf0 0%, #e9d5b4 52%, #a98759 100%)"}}><div className="absolute inset-5 -z-10 rounded-t-full border border-white/70 bg-white/15"/><div className="text-center"><p className="eyebrow">Maison Scentify</p><p className="mt-2 font-display text-3xl italic md:text-4xl">The signature collection</p></div><div className="relative flex items-end justify-center gap-0"><div className="absolute inset-x-0 bottom-0 -z-10 h-12 rounded-[50%] bg-espresso/15 blur-md"/>{FEATURED.slice(0,3).map((f,i)=><div key={f.id} className="min-w-0 flex-1 text-center" style={{transform:i===1?"translateY(-12%)":"none"}}><PerfumeBottle creation={f.creation}/><p className="mt-1 font-display text-sm sm:text-lg">{f.title}</p></div>)}</div><div className="border-t border-espresso/20 pt-4 text-center"><p className="text-xs uppercase tracking-[0.22em] text-espresso">Distinctive notes · Timeless design</p></div></div>
             <div className="absolute -bottom-6 -right-2 hidden bg-background px-6 py-4 shadow-soft md:block">
               <p className="eyebrow">Three silhouettes</p>
               <p className="font-display text-xl italic">Monolith · Facette · Orb</p>
