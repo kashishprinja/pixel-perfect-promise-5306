@@ -184,6 +184,12 @@ function Studio() {
               <p className="eyebrow">Your evolving scent story</p>
               <div className="mt-3 flex flex-wrap gap-2">{selectedNotes.map(n => <span key={n.id} className="border border-gold/40 px-2 py-1 text-xs">{n.name}</span>)}</div>
               <p className="mt-3 text-sm leading-relaxed">{selectedNotes.map(n => associations[n.id]?.[1]).filter(Boolean).join(" ")}</p>
+              <div className="mt-4 grid grid-cols-3 gap-2">{Array.from(new Set(selectedNotes.map(n=>associations[n.id]?.[0]))).filter(Boolean).map(family=>{const f=FAMILIES.find(x=>x.id===family);return f ? <figure key={f.id}><img src={f.image} alt={f.name+" inspiration"} className="h-24 w-full object-cover" /><figcaption className="mt-1 text-xs text-muted-foreground">{f.name}</figcaption></figure>:null;})}</div>
+              <div className="mt-5 space-y-2">
+                <p className="eyebrow">Illustrative scent profile</p>
+                {([{name:"Freshness",ids:["bergamot","lemon","neroli","lavender","musk"]},{name:"Sweetness",ids:["vanilla","amber","rose","neroli"]},{name:"Floral",ids:["rose","jasmine","iris","lavender","neroli"]},{name:"Warmth",ids:["amber","vanilla","oud","sandalwood","pink-pepper"]},{name:"Woody",ids:["sandalwood","oud"]}]).map(m=>{const value=Math.round(100*selectedNotes.filter(n=>m.ids.includes(n.id)).length/Math.max(selectedNotes.length,1));return <div key={m.name} className="grid grid-cols-[80px_1fr_40px] items-center gap-2 text-xs"><span>{m.name}</span><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-gold transition-all" style={{width:value+"%"}}/></div><span>{value}%</span></div>;})}
+                <p className="text-xs text-muted-foreground">Scores represent selected-note associations, not measured fragrance strength.</p>
+              </div>
               <p className="mt-2 text-xs text-muted-foreground">Visual associations are illustrative, not a substitute for smelling a sample.</p>
             </div>
           </section>
