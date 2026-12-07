@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { useState, useRef } from "react";
+import { ArrowRight, Sparkles, Camera } from "lucide-react";
 import { toast } from "sonner";
 import heroImg from "@/assets/hero-perfume.jpg";
 import trioImg from "@/assets/collection-trio.jpg";
@@ -8,9 +9,9 @@ import atelierImg from "@/assets/story-atelier.jpg";
 import { Button } from "@/components/ui/button";
 import { PerfumeBottle } from "@/components/scentify/PerfumeBottle";
 import { SectionTitle } from "@/components/scentify/OptionCard";
-import { FAMILIES, noteById } from "@/lib/catalog";
+import { FAMILIES, NOTES, noteById, type FamilyId } from "@/lib/catalog";
 import { FEATURED } from "@/lib/collections";
-import { formatINR, priceCreation } from "@/lib/creation";
+import { DEFAULT_CREATION, formatINR, priceCreation } from "@/lib/creation";
 import { actions } from "@/lib/store";
 
 export const Route = createFileRoute("/")({
@@ -36,6 +37,35 @@ const STEPS = [
 
 function Home() {
   const navigate = useNavigate();
+  const [family,setFamily]=useState<FamilyId>("floral");
+  const [photo,setPhoto]=useState("");
+  const [palette,setPalette]=useState<string[]>([]);
+  const [photoFamily,setPhotoFamily]=useState<FamilyId|null>(null);
+  const [photoError,setPhotoError]=useState("");
+  const [busy,setBusy]=useState(false);
+  const photoRun=useRef(0);
+  const names: Record<FamilyId,string>={floral:"Ivory Bloom",citrus:"Sunlit Citrus",woody:"Silent Woods",fresh:"Ocean Mist",oriental:"Golden Hour",gourmand:"Vanilla Cloud"};
+  const chosen=FAMILIES.find(f=>f.id===family)!;
+  const make=(id:FamilyId)=>({...DEFAULT_CREATION,...FAMILIES.find(f=>f.id===id)!.recipe,name:names[id],size:30 as const,concentration:"edt" as const});
+  const openStudio=(id:FamilyId)=>{actions.setDraft(make(id));navigate({to:"/studio"});};
+  const readPhoto=async(file:File)=>{
+    const run=++photoRun.current;
+    setPhotoError("");setPhoto("");setPalette([]);setPhotoFamily(null);setBusy(true);
+    if(!file.type.startsWith("image/")||file.size>10*1024*1024){setPhotoError("Choose an image under 10 MB.");setBusy(false);return;}
+    try {
+      const bitmap=await createImageBitmap(file);
+      const canvas=document.createElement("canvas");canvas.width=80;canvas.height=80;
+      const ctx=canvas.getContext("2d");if(!ctx){bitmap.close();throw Error("Canvas unavailable");}
+      ctx.drawImage(bitmap,0,0,80,80);bitmap.close();
+      const data=ctx.getImageData(0,0,80,80).data;
+      const counts:Record<string,number>={};const votes:Record<FamilyId,number>={floral:0,citrus:0,woody:0,fresh:0,oriental:0,gourmand:0};
+      for(let i=0;i<data.length;i+=4){if(data[i+3]<100)continue;const red=data[i],green=data[i+1],blue=data[i+2];const max=Math.max(red,green,blue),min=Math.min(red,green,blue);const key=[red,green,blue].map(v=>Math.min(255,Math.round(v/48)*48).toString(16).padStart(2,"0")).join("");counts[key]=(counts[key]??0)+1;
+      const f:FamilyId=max-min<25?(max<100?"woody":"fresh"):blue>red&&blue>green?"fresh":green>red&&green>blue?"woody":red>green&&blue>green*.95?"floral":red>green&&green>blue*1.4?(max>180?"citrus":"oriental"):"gourmand";votes[f]++;}
+      const ranked=(Object.keys(votes) as FamilyId[]).sort((a,b)=>votes[b]-votes[a]);
+      if(run!==photoRun.current)return;
+      setPalette(Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).slice(0,5).map(x=>"#"+x));setPhotoFamily(ranked[0]??"fresh");setPhoto(canvas.toDataURL("image/png"));
+    }catch{if(run===photoRun.current)setPhotoError("We couldn't read that image. Try a JPG or PNG.");}finally{if(run===photoRun.current)setBusy(false);}
+  };
 
   return (
     <div>
@@ -64,11 +94,11 @@ function Home() {
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <Button asChild variant="gold" size="xl">
                 <Link to="/quiz">
-                  Create Your Signature Scent <ArrowRight />
+                  Find My Signature Scent <ArrowRight />
                 </Link>
               </Button>
               <Button asChild variant="outlineLuxe" size="xl">
-                <Link to="/discover">Explore Families</Link>
+                <Link to="/studio">Create My Perfume</Link>
               </Button>
             </div>
           </div>
@@ -88,6 +118,17 @@ function Home() {
         </div>
       </div>
 
+      <section className="container-luxe grid items-center gap-10 py-16 md:py-24 lg:grid-cols-2">
+        <div><p className="eyebrow">The art of personalisation</p><h2 className="mt-4 text-5xl md:text-6xl">One bottle. <em>Endless possibilities.</em></h2><p className="mt-4 max-w-md text-muted-foreground">Choose a fragrance family and watch your signature bottle transform before your eyes.</p>
+        <div className="mt-6 flex flex-wrap gap-2">{FAMILIES.map(f=><button type="button" key={f.id} aria-pressed={family===f.id} onClick={()=>setFamily(f.id)} className={family===f.id?"border border-gold bg-champagne-gradient px-4 py-2 text-sm":"border border-border px-4 py-2 text-sm hover:border-gold"}>{f.name}</button>)}</div>
+        <p className="mt-5 text-lg font-display">{chosen.tagline}</p><p className="mt-2 text-sm text-muted-foreground">{chosen.mood}</p><Button variant="gold" className="mt-6" size="xl" onClick={()=>openStudio(family)}>Make it mine <ArrowRight/></Button></div>
+        <div className="relative isolate overflow-hidden border border-border bg-champagne-gradient p-6 text-center"><img src={chosen.image} alt={chosen.name+" inspiration"} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20"/><p className="eyebrow">Interactive fragrance atelier</p><div className="mx-auto w-56 animate-float sm:w-72"><PerfumeBottle creation={make(family)}/></div><h3 className="text-3xl italic">{names[family]}</h3><p className="mt-2 text-sm">{formatINR(priceCreation(make(family)).total)} · 30 ml</p></div>
+      </section>
+      <section className="bg-champagne-gradient py-16 md:py-24"><div className="container-luxe"><SectionTitle eyebrow="The Experience Edit" title={<>What does your day <em>smell like?</em></>} center>Explore fragrances inspired by your everyday moments.</SectionTitle><div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">{([{name:"The Everyday Edit",desc:"College & everyday confidence",id:"fresh"},{name:"The Power Edit",desc:"Meetings & professional occasions",id:"woody"},{name:"The Escape Edit",desc:"Travel & summer mornings",id:"citrus"},{name:"The Comfort Edit",desc:"Café visits & quiet weekends",id:"gourmand"},{name:"The Celebration Edit",desc:"Festivities & milestones",id:"oriental"},{name:"The Gifting Edit",desc:"Thoughtful personalised gifts",id:"floral"}] as const).map(e=><button type="button" key={e.id} onClick={()=>openStudio(e.id)} className="group overflow-hidden border border-border bg-card text-left"><div className="overflow-hidden"><img src={FAMILIES.find(f=>f.id===e.id)!.image} alt={e.desc+" fragrance inspiration"} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"/></div><div className="p-4"><h3 className="text-2xl">{e.name}</h3><p className="mt-1 text-xs text-muted-foreground">{e.desc}</p><p className="mt-3 text-xs text-gold">Explore this scent →</p></div></button>)}</div></div></section>
+      <section className="container-luxe grid items-center gap-10 py-16 md:py-24 lg:grid-cols-2">
+        <div><p className="eyebrow">Scentify · Memory to fragrance</p><h2 className="mt-4 text-5xl">A picture worth <em>a thousand scents.</em></h2><p className="mt-4 text-muted-foreground">Upload a favourite landscape, flower or travel memory. Our colour-matching guide suggests a fragrance family inspired by its palette.</p><p className="mt-3 text-xs text-muted-foreground">Your image is processed on this device. This is colour-based inspiration, not recognition of objects or actual smells.</p><label className="mt-6 block cursor-pointer border border-dashed border-gold p-5 text-center hover:bg-card"><Camera className="mx-auto size-6"/><span className="mt-2 block">Choose your inspiration photo</span><input type="file" accept="image/*" className="mt-3 block w-full text-xs" onChange={e=>{const file=e.target.files?.[0];if(file)void readPhoto(file);}}/></label>{busy&&<p role="status" className="mt-3 text-sm">Reading your colour palette…</p>}{photoError&&<p role="alert" className="mt-3 text-sm text-destructive">{photoError}</p>}</div>
+        <div className="border border-border bg-champagne-gradient p-5">{photo&&photoFamily?<><div className="grid grid-cols-2 items-center gap-4"><img src={photo} alt="Your uploaded inspiration" className="aspect-square w-full object-cover"/><PerfumeBottle creation={make(photoFamily)}/></div><div className="mt-4 flex gap-2">{palette.map(c=><span key={c} title={c} className="h-8 flex-1 border border-border" style={{background:c}}/>)}</div><h3 className="mt-4 text-3xl">{names[photoFamily]}</h3><p className="mt-2 text-sm">{FAMILIES.find(f=>f.id===photoFamily)?.description}</p><Button className="mt-4 w-full" variant="gold" onClick={()=>openStudio(photoFamily)}>Create this fragrance <Sparkles/></Button></>:<><img src={chosen.image} alt="Fragrance inspiration example" className="aspect-[4/3] w-full object-cover"/><p className="mt-4 text-center font-display text-xl italic">Your memory. Your palette. Your fragrance.</p></>}</div>
+      </section>
       {/* How it works */}
       <section className="container-luxe py-24 md:py-32">
         <SectionTitle eyebrow="The Journey" title={<>From a feeling to <em>a flacon</em></>} center>
@@ -181,6 +222,7 @@ function Home() {
         </div>
       </section>
 
+      <section className="container-luxe pb-16 md:pb-24"><SectionTitle eyebrow="The Ingredient Library" title={<>Meet the <em>notes</em></>}>Explore the character of each ingredient before you blend.</SectionTitle><div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{NOTES.map(n=><div key={n.id} className="border border-border bg-card p-4"><div className="mb-3 h-2 rounded-full" style={{background:"var("+n.colorVar+")"}}/><p className="eyebrow">{n.tier} note</p><h3 className="mt-2 text-xl">{n.name}</h3><p className="mt-2 text-xs text-muted-foreground">{n.description}</p><p className="mt-3 text-xs">{n.price?"+"+formatINR(n.price)+" at 50 ml":"Included"}</p></div>)}</div></section>
       {/* Packaging */}
       <section className="container-luxe grid items-center gap-14 pb-24 md:pb-32 lg:grid-cols-2">
         <div className="order-2 lg:order-1">
@@ -195,6 +237,7 @@ function Home() {
         <img src={packagingImg} alt="Ivory linen gift box and walnut heirloom case" width={1200} height={1200} loading="lazy" className="order-1 aspect-square w-full object-cover shadow-luxe lg:order-2" />
       </section>
 
+      <section className="container-luxe pb-16 md:pb-24"><div className="border border-gold/40 bg-champagne-gradient p-8 text-center"><p className="eyebrow">Discover something unexpected</p><h2 className="mt-3 text-4xl">Surprise me.</h2><p className="mt-3 text-sm text-muted-foreground">Let our atelier pick a coordinated fragrance for you.</p><Button variant="gold" className="mt-5" onClick={()=>openStudio(FAMILIES[Math.floor(Math.random()*FAMILIES.length)]!.id)}>Reveal my fragrance <Sparkles/></Button></div><div className="mx-auto mt-12 max-w-3xl"><h2 className="mb-5 text-3xl">A few things to know</h2>{[["Can I personalise my bottle?","Yes. Choose the shape, glass finish, cap, label, font and engraving in the Studio."],["What is complimentary?","Personal engraving, essential packaging, selected bottle designs and glass finishes are included."],["Can I smell the fragrance online?","Our descriptions and visual associations help you explore the notes, but cannot replace a physical sample."],["Can I save my creation?","Yes. Save your formula in the Studio or download a fragrance passport from the final preview." ]].map(([q,a])=><details key={q} className="border-t border-border py-4"><summary className="cursor-pointer font-display text-xl">{q}</summary><p className="mt-2 text-sm text-muted-foreground">{a}</p></details>)}</div></section>
       {/* Story */}
       <section className="relative overflow-hidden">
         <img src={atelierImg} alt="A perfumer blending essences in the Scentify atelier" width={1408} height={1008} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
