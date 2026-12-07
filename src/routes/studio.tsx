@@ -93,7 +93,7 @@ function Studio() {
   const [expanded, setExpanded] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [request, setRequest] = useState("");
-  const [budget, setBudget] = useState(1500);
+  const [budget, setBudget] = useState(3000);
   const [advice, setAdvice] = useState("");
   const price = priceCreation(draft);
   const issue = textIssue(draft.name) || textIssue(draft.engraving);
@@ -128,7 +128,7 @@ function Studio() {
         <h1 className="mt-4 text-5xl leading-[1.02] md:text-6xl">
           Compose your <em>signature</em>
         </h1>
-        <p className="mt-4 border border-gold/40 bg-champagne-gradient p-3 text-sm">Launch offer · Free engraving, complimentary essential packaging and selected glass finishes. Create from ₹700.</p>
+        <p className="mt-4 border border-gold/40 bg-champagne-gradient p-3 text-sm">Bespoke fragrances from ₹1,990 · Complimentary signature engraving and essential packaging.</p>
         <Button type="button" variant="outlineLuxe" className="mt-4" onClick={()=>setAssistantOpen(true)}><Sparkles className="size-4"/> Need help? Ask Scentify</Button>
       </header>
 
@@ -420,8 +420,8 @@ function Studio() {
           </section>
 
           <section className="border-b border-border pb-6">
-            <p className="eyebrow">Signature Styling</p><h2 className="mt-2 text-3xl">Style my entire bottle</h2><p className="mt-2 text-sm text-muted-foreground">Choose a coordinated design inspired by your selected notes, with complimentary styling options.</p>
-            <Button variant="gold" className="mt-3" onClick={()=>{const warm=draft.base.some(n=>["vanilla","amber","oud","sandalwood"].includes(n));const floral=draft.heart.some(n=>["rose","jasmine","iris"].includes(n));actions.updateDraft(warm?{glassFinish:"amber",cap:"gold",labelStyle:"classic",font:"Cinzel",packaging:"essential"}:floral?{glassFinish:"blush",cap:"ivory",labelStyle:"botanical",font:"Great Vibes",packaging:"essential"}:{glassFinish:"frosted",cap:"ivory",labelStyle:"minimal",font:"Montserrat",packaging:"essential"});toast.success("Coordinated complimentary styling applied");setAssistantOpen(false);}}>Suggest bottle styling</Button>
+            <p className="eyebrow">Signature Styling</p><h2 className="mt-2 text-3xl">Style my entire bottle</h2><p className="mt-2 text-sm text-muted-foreground">Choose a coordinated design inspired by your selected notes, with coordinated design options.</p>
+            <Button variant="gold" className="mt-3" onClick={()=>{const warm=draft.base.some(n=>["vanilla","amber","oud","sandalwood"].includes(n));const floral=draft.heart.some(n=>["rose","jasmine","iris"].includes(n));actions.updateDraft(warm?{glassFinish:"amber",cap:"gold",labelStyle:"classic",font:"Cinzel",packaging:"essential"}:floral?{glassFinish:"blush",cap:"ivory",labelStyle:"botanical",font:"Great Vibes",packaging:"essential"}:{glassFinish:"frosted",cap:"ivory",labelStyle:"minimal",font:"Montserrat",packaging:"essential"});toast.success("Coordinated styling applied");setAssistantOpen(false);}}>Suggest bottle styling</Button>
           </section>
           <section className="border-b border-border pb-6">
             <p className="eyebrow">The Gift Atelier</p>
