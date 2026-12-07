@@ -50,7 +50,7 @@ function Home() {
     <Dialog open={discoveryOpen} onOpenChange={setDiscoveryOpen}>
     <div>
       {/* Hero */}
-      <section className="relative -mt-16 flex min-h-[82svh] items-end overflow-hidden md:-mt-20 md:items-center">
+      <section className="relative isolate flex min-h-[calc(82svh-4rem)] items-end overflow-hidden md:min-h-[calc(82svh-5rem)] md:items-center">
         <img
           src={heroImg}
           alt="SCENTIFY signature perfume bottle on travertine in warm sunlight"
@@ -59,7 +59,7 @@ function Home() {
           className="absolute inset-0 h-full w-full animate-slow-zoom object-cover object-[72%_center]"
         />
         <div className="absolute inset-0 bg-veil" />
-        <div className="container-luxe relative pb-14 pt-32 md:py-0">
+        <div className="container-luxe relative pb-14 pt-20 md:py-12">
           <div className="max-w-xl animate-fade-up">
             <p className="eyebrow">Maison de parfum personnalisé</p>
             <h1 className="mt-5 text-5xl leading-[0.98] sm:text-6xl md:text-7xl">
