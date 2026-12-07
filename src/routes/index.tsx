@@ -35,6 +35,7 @@ const STEPS = [
   { n: "04", title: "Receive", text: "Hand-blended, engraved and delivered in your chosen keepsake packaging." },
 ];
 
+function DiscoveryProductPhoto(){const [failed,setFailed]=useState(false);return failed?<div className="mx-auto w-56 sm:w-72"><PerfumeBottle creation={DISCOVERY_CREATION}/></div>:<img src="/scentify-discovery.png" alt="Scentify Discovery Set packaging concept with four miniature perfume spray bottles in an ivory and gold presentation box" loading="lazy" onError={()=>setFailed(true)} className="mx-auto my-5 w-full max-w-md rounded-sm object-contain"/>;}
 function Home() {
   const navigate = useNavigate();
   const [family,setFamily]=useState<FamilyId>("floral");
@@ -100,7 +101,7 @@ function Home() {
         <div className="relative isolate overflow-hidden border border-border bg-champagne-gradient p-6 text-center"><img src={chosen.image} alt={chosen.name+" inspiration"} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-20"/><p className="eyebrow">Interactive fragrance atelier</p><div className="mx-auto w-56 animate-float sm:w-72"><PerfumeBottle creation={make(family)}/></div><h3 className="text-3xl italic">{names[family]}</h3><p className="mt-2 text-sm">{formatINR(priceCreation(make(family)).total)} · 30 ml</p></div>
       </section>
       <section id="discovery" className="container-luxe grid items-center gap-10 py-16 md:py-24 lg:grid-cols-2">
-        <div className="bg-champagne-gradient border border-border p-8 text-center"><p className="eyebrow">The discovery collection</p><div className="mx-auto w-56 sm:w-72"><PerfumeBottle creation={DISCOVERY_CREATION}/></div><p className="font-display text-2xl italic">Four fragrances. One signature waiting.</p></div>
+        <div className="bg-champagne-gradient border border-border p-8 text-center"><p className="eyebrow">The discovery collection</p><DiscoveryProductPhoto/><p className="font-display text-2xl italic">Four fragrances. One signature waiting.</p></div>
         <div><p className="eyebrow">Discover before you commit</p><h2 className="mt-4 text-5xl">The <em>Discovery Set.</em></h2><p className="mt-4 text-muted-foreground">Experience four 5 ml miniature Eau de Parfum sprays: Ivory Bloom, Ocean Mist, Silent Woods and Sunlit Citrus. Find your favourite before creating your signature bottle.</p><p className="mt-5 font-display text-4xl">{formatINR(DISCOVERY_PRICE)} <span className="text-sm text-muted-foreground">· 20 ml total</span></p><div className="mt-5 border border-gold/40 bg-card p-4"><p className="font-display text-xl">Your discovery becomes your credit.</p><p className="mt-2 text-sm">Receive a coupon for the entire set price after checkout. Redeem it once on a future 30, 50 or 100 ml perfume. One coupon per order; delivery excluded.</p></div><Button variant="gold" size="xl" className="mt-6" onClick={()=>{actions.addToCart(DISCOVERY_CREATION);toast.success("Discovery Set added to your cart");navigate({to:"/cart"});}}>Explore the Discovery Set <ArrowRight/></Button></div>
       </section>
       <section className="container-luxe pb-16 md:pb-20">
